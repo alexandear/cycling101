@@ -1,0 +1,1385 @@
+<!doctype html>
+<title>ZERO ONE (01) CC × TEAM UKRAINE RACE</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<style>
+/* Layout: 01cycling.club look. Purple ticker, black hero with pink date and a checkered flag, then men and women result sheets.
+   Column titles sort; on phones the table swipes sideways with Place and Name pinned. */
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --surface: #151517;
+  --card: #121213;
+  --card-hover: #1c1c1f;
+  --fg: #fff;
+  --muted: #8f8f96;
+  --line: #2a2a2f;
+  --accent: #b700fa;
+  --pink: #ff006d;
+  --steel: #8aa1a7;
+  --gold: #e8b923;
+  --silver: #b9c2c9;
+  --bronze: #c9814a;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+.inner {
+  max-width: 2000px; /* same container as 01cycling.club */
+  margin: 0 auto;
+  padding-left: max(clamp(1rem, 5.5vw, 7rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1rem, 5.5vw, 7rem), env(safe-area-inset-right, 0px));
+}
+
+/* Ticker band */
+.ticker {
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: .8rem;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.ticker.top {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.track { display: inline-flex; gap: 28px; padding-block: 7px; animation: ticker 40s linear infinite; }
+.track span { display: inline-flex; align-items: center; gap: 28px; }
+.track b { font-weight: 900; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+.checker {
+  --cell: 7px;
+  display: inline-block;
+  width: calc(var(--cell) * 5);
+  height: calc(var(--cell) * 2);
+  background: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0) 0 0 / calc(var(--cell) * 2) calc(var(--cell) * 2);
+  transform: skewX(-20deg);
+}
+
+/* Hero */
+.hero { border-bottom: 1px solid var(--line); }
+.hero .inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 32px;
+  padding-block: 28px 30px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.when { margin: 14px 0 0; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.when .day { color: var(--pink); }
+.details { margin: 2px 0 0; color: var(--muted); font-size: .75rem; font-weight: 500; text-transform: uppercase; }
+.note { margin: 12px 0 0; color: var(--muted); font-size: .85rem; }
+.about { max-width: 68ch; margin: 14px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.about + .about { margin-top: 8px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  color: var(--fg);
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.pill:hover { background: var(--card-hover); color: var(--fg); }
+.pill:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.hero .inner { position: relative; }
+.lang {
+  position: absolute;
+  top: 20px;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.lang button {
+  padding: 5px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: 700 .85rem/1 var(--font);
+  cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.lang button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.hero .checker { --cell: 18px; color: var(--fg); margin-right: 8px; }
+
+/* Result sheets */
+main.inner { display: grid; gap: 40px; padding-block: 32px 48px; }
+section { display: grid; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+.sheet-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+h2 { margin: 0; font-size: 1.9rem; font-weight: 900; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; }
+section[hidden] { display: none; }
+.sheets { display: grid; gap: 14px; min-width: 0; }
+.gender-tabs { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.gender-tabs button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 900 1.9rem/1 var(--font);
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.gender-tabs button[aria-selected="true"] { color: var(--fg); }
+.gender-tabs button:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
+h2 sup, .gender-tabs sup { margin-left: 3px; color: var(--accent); font-size: .75rem; font-weight: 700; vertical-align: super; letter-spacing: 0; }
+
+/* Columns fit their content with equal gutters, and the card shrinks to the table */
+.scroll { width: fit-content; max-width: 100%; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; -webkit-overflow-scrolling: touch; }
+table { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 12px; text-align: left; vertical-align: middle; background: var(--card); }
+th { vertical-align: top; padding-block: 8px 6px; border-bottom: 1px solid var(--line); }
+td { border-top: 1px solid var(--line); line-height: 1.2; }
+tbody tr:first-child td { border-top: 0; }
+tbody tr:hover td { background: var(--card-hover); }
+.num { text-align: right; }
+
+/* Column titles: sort buttons */
+.col { display: grid; gap: 7px; min-width: 0; }
+.sort {
+  display: inline-flex; column-gap: 4px;
+  justify-self: start;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--muted);
+  font: 600 .72rem/1.2 var(--font);
+  text-transform: uppercase;
+  white-space: nowrap;
+  min-height: 2.4em; /* room for a two-line title */
+  align-items: flex-start; align-content: flex-start;
+}
+.num .sort { justify-self: end; }
+.sort .u { font-weight: 400; text-transform: none; white-space: nowrap; }
+/* Titles with a unit put it on a second line */
+.c-distance .sort, .c-ftp .sort, .c-ftp-wkg .sort, .c-p20 .sort, .c-p5 .sort, .c-p15 .sort { flex-direction: column; align-items: flex-end; }
+.sort { position: relative; }
+.sort:hover, .sort[aria-sort] { color: var(--fg); }
+/* The sort arrow hangs in the cell padding so it takes no column width */
+.sort::after { position: absolute; top: 0; left: 100%; margin-left: 2px; }
+.sort[aria-sort="ascending"]::after { content: "↑"; color: var(--pink); }
+.sort[aria-sort="descending"]::after { content: "↓"; color: var(--pink); }
+.sort:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+
+/* Cells */
+.place {
+  display: inline-grid; place-items: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 800;
+}
+tr.p1 .place { background: var(--gold); color: var(--bg); }
+tr.p2 .place { background: var(--silver); color: var(--bg); }
+tr.p3 .place { background: var(--bronze); color: var(--bg); }
+.c-name { font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.c-name a { color: inherit; text-decoration: none; }
+.c-name a:hover { color: var(--accent); text-decoration: underline; }
+.avatar { width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+.club { color: var(--steel); font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.club:empty::before { content: "–"; color: var(--muted); }
+td b { display: block; font-weight: 600; white-space: nowrap; }
+td small { display: block; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.c-time b { font-weight: 800; }
+.unit { color: var(--muted); font-weight: 400; }
+
+/* Pinned columns while swiping */
+.c-place, .c-name { position: sticky; z-index: 1; }
+.c-place { left: 0; width: 44px; min-width: 44px; padding-inline: 6px; }
+.c-name { left: 44px; box-shadow: 1px 0 0 var(--line); }
+th.c-place, th.c-name { z-index: 2; }
+td.c-source, td.c-platform { white-space: nowrap; }
+
+.ticker.bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Race insights & charts */
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.kpi-card, .chart-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.kpi-label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.kpi-val {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-unit { color: var(--muted); font-size: .9rem; font-weight: 600; }
+.kpi-sub {
+  margin: 6px 0 0;
+  color: var(--steel);
+  font-size: .78rem;
+  font-weight: 500;
+}
+.chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.chart-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.chart-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: .78rem;
+}
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.seg button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: 700 .72rem/1.2 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.seg button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.axis-pick { display: flex; gap: 8px; color: var(--muted); font-size: .72rem; font-weight: 700; }
+.axis-pick label { display: inline-flex; align-items: center; gap: 4px; }
+.axis-pick select {
+  max-width: 10.5rem;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 700 .72rem/1.2 var(--font);
+  cursor: pointer;
+}
+.axis-pick select:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.club-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.club-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font: 600 .75rem/1.2 var(--font);
+  cursor: pointer;
+}
+.club-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.club-pill[aria-pressed="true"] {
+  border-color: var(--fg);
+  color: var(--fg);
+  background: var(--card-hover);
+}
+.club-pill:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.chart-svg text {
+  font-family: var(--font);
+  fill: var(--muted);
+  font-size: 11px;
+}
+.chart-svg .axis-label {
+  fill: var(--steel);
+  font-size: 11px;
+  font-weight: 600;
+}
+.chart-svg .grid-line {
+  stroke: var(--line);
+  stroke-dasharray: 2 3;
+}
+.chart-svg .zero-line { stroke: var(--steel); }
+.chart-svg .trend { stroke: var(--fg); stroke-dasharray: 5 4; opacity: .45; }
+.chart-svg .pack-band { fill: rgba(255, 255, 255, .05); }
+.chart-svg .curve-band { fill: rgba(183, 0, 250, .2); }
+.chart-svg .curve-median { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart-svg .median-tick { stroke: var(--fg); stroke-width: 2; }
+.chart-svg .driver { cursor: pointer; }
+.chart-svg .driver:hover text, .chart-svg .driver.selected text { fill: var(--fg); }
+.chart-svg .driver.selected text { font-weight: 700; }
+.chart-svg .num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); font-weight: 400; }
+.chart-svg .dot-pt {
+  cursor: pointer;
+  transition: r .12s ease, opacity .15s ease;
+}
+.chart-svg .dot-pt:hover {
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+.chart-tooltip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  background: rgba(18, 18, 19, .96);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: .78rem;
+  line-height: 1.4;
+  color: var(--fg);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .6);
+  max-width: 260px;
+  opacity: 0;
+  transition: opacity .1s ease;
+}
+.chart-tooltip.visible { opacity: 1; }
+.chart-tooltip b { font-weight: 700; }
+.chart-tooltip .tt-muted { color: var(--muted); }
+.bar-list {
+  display: grid;
+  gap: 9px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: .8rem;
+}
+.bar-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.bar-track {
+  height: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+.bar-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--fg);
+  white-space: nowrap;
+}
+tr.row-flash td {
+  background: rgba(183, 0, 250, .24) !important;
+  transition: background .6s ease;
+}
+@media (max-width: 960px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .insights-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar-row { grid-template-columns: 92px minmax(0, 1fr) auto; }
+  .kpi-card, .chart-card { padding: 14px 12px; }
+  .axis-pick { width: 100%; }
+  .axis-pick label, .axis-pick select { flex: 1; min-width: 0; max-width: none; }
+}
+
+@media (max-width: 640px) {
+  .hero .inner { grid-template-columns: 1fr; padding-block: 22px 24px; }
+  .hero .checker { --cell: 10px; order: -1; justify-self: start; margin-left: 6px; }
+  main.inner { gap: 32px; padding-block: 24px 36px; }
+  h2, .gender-tabs button { font-size: 1.6rem; }
+  th, td { padding-inline: 6px; }
+  .place { width: 22px; height: 22px; font-size: .8rem; }
+  th.c-time { min-width: 6rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+</style>
+
+<div class="ticker top" aria-hidden="true">
+  <div class="track">
+    <span>Zero One (01) CC <i class="checker"></i> <span data-uk="Київ / Україна">Kyiv / Ukraine</span> <b>IN THE NAME OF HOLY WATT ©</b></span>
+    <span>Zero One (01) CC <i class="checker"></i> <span data-uk="Київ / Україна">Kyiv / Ukraine</span> <b>IN THE NAME OF HOLY WATT ©</b></span>
+    <span>Zero One (01) CC <i class="checker"></i> <span data-uk="Київ / Україна">Kyiv / Ukraine</span> <b>IN THE NAME OF HOLY WATT ©</b></span>
+    <span>Zero One (01) CC <i class="checker"></i> <span data-uk="Київ / Україна">Kyiv / Ukraine</span> <b>IN THE NAME OF HOLY WATT ©</b></span>
+    <span>Zero One (01) CC <i class="checker"></i> <span data-uk="Київ / Україна">Kyiv / Ukraine</span> <b>IN THE NAME OF HOLY WATT ©</b></span>
+    <span>Zero One (01) CC <i class="checker"></i> <span data-uk="Київ / Україна">Kyiv / Ukraine</span> <b>IN THE NAME OF HOLY WATT ©</b></span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="inner">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="uk" aria-pressed="false">UA</button>
+    </div>
+    <div>
+      <h1>ZERO ONE (01) CC × TEAM UKRAINE RACE</h1>
+      <p class="when"><span class="day">28.11.2026</span> · <span data-uk="СБ">SAT</span> · 10:30</p>
+      <p class="details" data-uk="Pacific Pursuit · 54.1 км · 381 м">Pacific Pursuit · 54.1 km · 381 m</p>
+      <p class="about" data-uk="Результати гонки 01CC × Team Ukraine у Zwift з аналітикою гонки для чоловіків.">Results of the 01CC × Team Ukraine race on Zwift, with race insights for the men's field.</p>
+      <p class="about" data-uk="Дані взято з події та профілів гонщиків у Zwift, які може переглянути будь-який авторизований користувач.">Data comes from the Zwift event and rider profiles, which any signed-in Zwift user can view.</p>
+      <div class="links">
+        <a class="pill" href="https://01cycling.club/en/events/evt_01m84x2m6eha4e4jhxfgcaq77m" target="_blank" rel="noopener"><span data-uk="Сторінка події">Event page</span> ↗</a>
+        <a class="pill" href="https://www.zwift.com/eu/events/view/5814633" target="_blank" rel="noopener"><span data-uk="Подія в Zwift">Zwift event</span> ↗</a>
+        <a class="pill" href="https://www.youtube.com/live/-q2d1JOFJ0Y" target="_blank" rel="noopener"><span data-uk="Трансляція на YouTube">YouTube Live</span> ↗</a>
+      </div>
+    </div>
+    <i class="checker" aria-hidden="true"></i>
+  </div>
+</header>
+
+<main class="inner">
+
+  <div class="sheets">
+    <div class="gender-tabs" role="tablist"><button type="button" role="tab" id="men-tab" aria-controls="men" aria-selected="true"><span data-uk="Чоловіки">Men</span><sup class="count">46</sup></button><button type="button" role="tab" id="women-tab" aria-controls="women" aria-selected="false"><span data-uk="Жінки">Women</span><sup class="count">2</sup></button></div>
+  <section id="men" role="tabpanel" aria-labelledby="men-tab">
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="c-place" scope="col"><div class="col"><button type="button" class="sort" data-sort="place"><span data-uk="#">#</span></button></div></th><th class="c-name" scope="col"><div class="col"><button type="button" class="sort" data-sort="name" title="Name without club tag or emoji" data-uk-title="Ім&#x27;я без клубу та емодзі"><span data-uk="Ім&#x27;я">Name</span></button></div></th><th class="c-score num" scope="col"><div class="col"><button type="button" class="sort" data-sort="score" title="Zwift Racing Score" data-uk-title="Гоночний рейтинг Zwift"><span data-uk="Рейтинг">Score</span></button></div></th><th class="c-level num" scope="col"><div class="col"><button type="button" class="sort" data-sort="level" title="Zwift level" data-uk-title="Рівень у Zwift"><span data-uk="Рівень">Level</span></button></div></th><th class="c-club" scope="col"><div class="col"><button type="button" class="sort" data-sort="club" title="Club from the rider&#x27;s name" data-uk-title="Клуб з імені"><span data-uk="Клуб">Club</span></button></div></th><th class="c-time num" scope="col"><div class="col"><button type="button" class="sort" data-sort="time"><span data-uk="Час · Відставання">Time · Gap</span></button></div></th><th class="c-power num" scope="col"><div class="col"><button type="button" class="sort" data-sort="power" title="Average watts" data-uk-title="Середні вати"><span data-uk="Вати">Watts</span></button></div></th><th class="c-wkg num" scope="col"><div class="col"><button type="button" class="sort" data-sort="wkg" title="Average W/kg" data-uk-title="Середні Вт/кг"><span data-uk="Вт/кг">W/kg</span></button></div></th><th class="c-p20 num" scope="col"><div class="col"><button type="button" class="sort" data-sort="p20" title="Best 20-min watts" data-uk-title="Найкращі вати за 20 хв"><span data-uk="20 хв">20 min</span> <span class="u" data-uk="Вт · Вт/кг">W · W/kg</span></button></div></th><th class="c-p5 num" scope="col"><div class="col"><button type="button" class="sort" data-sort="p5" title="Best 5-min watts" data-uk-title="Найкращі вати за 5 хв"><span data-uk="5 хв">5 min</span> <span class="u" data-uk="Вт · Вт/кг">W · W/kg</span></button></div></th><th class="c-p15 num" scope="col"><div class="col"><button type="button" class="sort" data-sort="p15" title="Best 15-sec watts" data-uk-title="Найкращі вати за 15 с"><span data-uk="15 с">15 sec</span> <span class="u" data-uk="Вт · Вт/кг">W · W/kg</span></button></div></th><th class="c-distance num" scope="col"><div class="col"><button type="button" class="sort" data-sort="distance" title="Lifetime distance ridden in Zwift" data-uk-title="Загальна дистанція в Zwift"><span data-uk="Дистанція">Distance</span> <span class="u" data-uk="км">km</span></button></div></th><th class="c-ftp num" scope="col"><div class="col"><button type="button" class="sort" data-sort="ftp" title="FTP from the Zwift profile" data-uk-title="FTP з профілю Zwift"><span data-uk="FTP">FTP</span> <span class="u" data-uk="Вт">W</span></button></div></th><th class="c-ftp-wkg num" scope="col"><div class="col"><button type="button" class="sort" data-sort="ftpwkg" title="FTP divided by weight from the Zwift profile" data-uk-title="FTP, поділене на вагу, з профілю Zwift"><span data-uk="FTP/кг">FTP/kg</span> <span class="u" data-uk="Вт/кг">W/kg</span></button></div></th><th class="c-source" scope="col"><div class="col"><button type="button" class="sort" data-sort="source" title="Power source from the Zwift profile" data-uk-title="Джерело потужності з профілю Zwift"><span data-uk="Джерело потужності">Power source</span></button></div></th><th class="c-platform" scope="col"><div class="col"><button type="button" class="sort" data-sort="platform" title="Platform running Zwift, from the Zwift profile" data-uk-title="Платформа, на якій запущено Zwift, з профілю Zwift"><span data-uk="Платформа">Platform</span></button></div></th></tr></thead>
+        <tbody>
+<tr class="p1" data-place="1" data-name="Igor Ivchenko" data-club="" data-score="0" data-level="126" data-distance="44011" data-ftp="376" data-ftpwkg="5.15" data-time="4455.0" data-power="348" data-wkg="4.77" data-source="Smart Trainer" data-platform="macOS" data-p20="379" data-p5="405" data-p15="948" data-p20wkg="5.19" data-p5wkg="5.55" data-p15wkg="12.99"><td class="c-place"><span class="place">1</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6875620/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/90a9259e-3092421" alt="" loading="lazy">Igor Ivchenko</a></td><td class="c-score num"><span class="unit">–</span></td><td class="c-level num">126</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:14:15</b><small>+0.00</small></td><td class="c-power num"><b>348</b></td><td class="c-wkg num"><b>4.77</b></td><td class="c-p20 num"><b>379</b><small>5.19</small></td><td class="c-p5 num"><b>405</b><small>5.55</small></td><td class="c-p15 num"><b>948</b><small>12.99</small></td><td class="c-distance num">44011</td><td class="c-ftp num">376</td><td class="c-ftp-wkg num">5.15</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr class="p2" data-place="2" data-name="Oleh Domanchuk" data-club="BFCC" data-score="0" data-level="91" data-distance="23345" data-ftp="416" data-ftpwkg="4.47" data-time="4456.0" data-power="376" data-wkg="4.04" data-source="Smart Trainer" data-platform="iOS" data-p20="417" data-p5="462" data-p15="929" data-p20wkg="4.48" data-p5wkg="4.97" data-p15wkg="9.99"><td class="c-place"><span class="place">2</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/5996827/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/ff92a4c2-2833464" alt="" loading="lazy">Oleh Domanchuk</a></td><td class="c-score num"><span class="unit">–</span></td><td class="c-level num">91</td><td class="c-club"><span class="club">BFCC</span></td><td class="c-time num"><b>1:14:16</b><small>+0.60</small></td><td class="c-power num"><b>376</b></td><td class="c-wkg num"><b>4.04</b></td><td class="c-p20 num"><b>417</b><small>4.48</small></td><td class="c-p5 num"><b>462</b><small>4.97</small></td><td class="c-p15 num"><b>929</b><small>9.99</small></td><td class="c-distance num">23345</td><td class="c-ftp num">416</td><td class="c-ftp-wkg num">4.47</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">iOS</td></tr>
+<tr class="p3" data-place="3" data-name="Maks Tym" data-club="BFCC" data-score="850" data-level="109" data-distance="35875" data-ftp="302" data-ftpwkg="4.72" data-time="4584.0" data-power="257" data-wkg="4.02" data-source="Power Meter" data-platform="macOS" data-p20="282" data-p5="323" data-p15="746" data-p20wkg="4.41" data-p5wkg="5.05" data-p15wkg="11.66"><td class="c-place"><span class="place">3</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/1019318/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/dc102681-1827403" alt="" loading="lazy">Maks Tym</a></td><td class="c-score num">850</td><td class="c-level num">109</td><td class="c-club"><span class="club">BFCC</span></td><td class="c-time num"><b>1:16:24</b><small>+2:09.52</small></td><td class="c-power num"><b>257</b></td><td class="c-wkg num"><b>4.02</b></td><td class="c-p20 num"><b>282</b><small>4.41</small></td><td class="c-p5 num"><b>323</b><small>5.05</small></td><td class="c-p15 num"><b>746</b><small>11.66</small></td><td class="c-distance num">35875</td><td class="c-ftp num">302</td><td class="c-ftp-wkg num">4.72</td><td class="c-source"><span data-uk="Вимірювач потужності">Power Meter</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="4" data-name="Kovalov" data-club="" data-score="810" data-level="121" data-distance="49602" data-ftp="360" data-ftpwkg="5.14" data-time="4586.0" data-power="330" data-wkg="4.71" data-source="Smart Trainer" data-platform="Android" data-p20="352" data-p5="399" data-p15="644" data-p20wkg="5.03" data-p5wkg="5.70" data-p15wkg="9.20"><td class="c-place"><span class="place">4</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/1772248/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/ae77651c-1365305" alt="" loading="lazy">Kovalov</a></td><td class="c-score num">810</td><td class="c-level num">121</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:16:26</b><small>+2:10.77</small></td><td class="c-power num"><b>330</b></td><td class="c-wkg num"><b>4.71</b></td><td class="c-p20 num"><b>352</b><small>5.03</small></td><td class="c-p5 num"><b>399</b><small>5.70</small></td><td class="c-p15 num"><b>644</b><small>9.20</small></td><td class="c-distance num">49602</td><td class="c-ftp num">360</td><td class="c-ftp-wkg num">5.14</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Android</td></tr>
+<tr data-place="5" data-name="G G" data-club="BFCC" data-score="939" data-level="128" data-distance="52185" data-ftp="392" data-ftpwkg="4.51" data-time="4660.0" data-power="321" data-wkg="3.69" data-source="Smart Trainer" data-platform="Windows" data-p20="352" data-p5="439" data-p15="803" data-p20wkg="4.05" data-p5wkg="5.05" data-p15wkg="9.23"><td class="c-place"><span class="place">5</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4587795/racing" target="_blank" rel="noopener">G G</a></td><td class="c-score num">939</td><td class="c-level num">128</td><td class="c-club"><span class="club">BFCC</span></td><td class="c-time num"><b>1:17:40</b><small>+3:25.19</small></td><td class="c-power num"><b>321</b></td><td class="c-wkg num"><b>3.69</b></td><td class="c-p20 num"><b>352</b><small>4.05</small></td><td class="c-p5 num"><b>439</b><small>5.05</small></td><td class="c-p15 num"><b>803</b><small>9.23</small></td><td class="c-distance num">52185</td><td class="c-ftp num">392</td><td class="c-ftp-wkg num">4.51</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="6" data-name="Mykhailo Safronenko" data-club="" data-score="695" data-level="87" data-distance="11861" data-ftp="305" data-ftpwkg="3.96" data-time="4667.0" data-power="278" data-wkg="3.61" data-source="Smart Trainer" data-platform="macOS" data-p20="305" data-p5="343" data-p15="735" data-p20wkg="3.96" data-p5wkg="4.45" data-p15wkg="9.55"><td class="c-place"><span class="place">6</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/7553609/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/ba58c1da-3261402" alt="" loading="lazy">Mykhailo Safronenko</a></td><td class="c-score num">695</td><td class="c-level num">87</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:17:47</b><small>+3:32.51</small></td><td class="c-power num"><b>278</b></td><td class="c-wkg num"><b>3.61</b></td><td class="c-p20 num"><b>305</b><small>3.96</small></td><td class="c-p5 num"><b>343</b><small>4.45</small></td><td class="c-p15 num"><b>735</b><small>9.55</small></td><td class="c-distance num">11861</td><td class="c-ftp num">305</td><td class="c-ftp-wkg num">3.96</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="7" data-name="Andrii Bondarchuk" data-club="" data-score="714" data-level="120" data-distance="40277" data-ftp="295" data-ftpwkg="4.11" data-time="4668.0" data-power="270" data-wkg="3.77" data-source="Smart Trainer" data-platform="Windows" data-p20="292" data-p5="357" data-p15="708" data-p20wkg="4.07" data-p5wkg="4.98" data-p15wkg="9.87"><td class="c-place"><span class="place">7</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6246369/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/bd6d288c-3142659" alt="" loading="lazy">Andrii Bondarchuk</a></td><td class="c-score num">714</td><td class="c-level num">120</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:17:48</b><small>+3:32.58</small></td><td class="c-power num"><b>270</b></td><td class="c-wkg num"><b>3.77</b></td><td class="c-p20 num"><b>292</b><small>4.07</small></td><td class="c-p5 num"><b>357</b><small>4.98</small></td><td class="c-p15 num"><b>708</b><small>9.87</small></td><td class="c-distance num">40277</td><td class="c-ftp num">295</td><td class="c-ftp-wkg num">4.11</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="8" data-name="Yaroslav Yakymenko" data-club="" data-score="713" data-level="95" data-distance="19450" data-ftp="320" data-ftpwkg="4.75" data-time="4675.0" data-power="272" data-wkg="4.00" data-source="Smart Trainer" data-platform="macOS" data-p20="286" data-p5="318" data-p15="605" data-p20wkg="4.21" data-p5wkg="4.68" data-p15wkg="8.90"><td class="c-place"><span class="place">8</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4208583/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/e1a750b3-2129214" alt="" loading="lazy">Yaroslav Yakymenko</a></td><td class="c-score num">713</td><td class="c-level num">95</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:17:55</b><small>+3:40.11</small></td><td class="c-power num"><b>272</b></td><td class="c-wkg num"><b>4.00</b></td><td class="c-p20 num"><b>286</b><small>4.21</small></td><td class="c-p5 num"><b>318</b><small>4.68</small></td><td class="c-p15 num"><b>605</b><small>8.90</small></td><td class="c-distance num">19450</td><td class="c-ftp num">320</td><td class="c-ftp-wkg num">4.75</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="9" data-name="Dimitry Filin" data-club="BFCC" data-score="0" data-level="110" data-distance="49466" data-ftp="337" data-ftpwkg="4.55" data-time="4684.0" data-power="279" data-wkg="3.77" data-source="Smart Trainer" data-platform="Windows" data-p20="311" data-p5="335" data-p15="645" data-p20wkg="4.20" data-p5wkg="4.53" data-p15wkg="8.72"><td class="c-place"><span class="place">9</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/1028347/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/f40e4ec9-1674717" alt="" loading="lazy">Dimitry Filin</a></td><td class="c-score num"><span class="unit">–</span></td><td class="c-level num">110</td><td class="c-club"><span class="club">BFCC</span></td><td class="c-time num"><b>1:18:04</b><small>+3:48.90</small></td><td class="c-power num"><b>279</b></td><td class="c-wkg num"><b>3.77</b></td><td class="c-p20 num"><b>311</b><small>4.20</small></td><td class="c-p5 num"><b>335</b><small>4.53</small></td><td class="c-p15 num"><b>645</b><small>8.72</small></td><td class="c-distance num">49466</td><td class="c-ftp num">337</td><td class="c-ftp-wkg num">4.55</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="10" data-name="Andrii Hryhortsev" data-club="" data-score="666" data-level="96" data-distance="35666" data-ftp="300" data-ftpwkg="4.41" data-time="4684.0" data-power="264" data-wkg="3.88" data-source="Power Meter" data-platform="Android" data-p20="300" data-p5="345" data-p15="524" data-p20wkg="4.41" data-p5wkg="5.07" data-p15wkg="7.71"><td class="c-place"><span class="place">10</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/5247412/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/5f992d7f-3507961" alt="" loading="lazy">Andrii Hryhortsev</a></td><td class="c-score num">666</td><td class="c-level num">96</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:18:04</b><small>+3:49.47</small></td><td class="c-power num"><b>264</b></td><td class="c-wkg num"><b>3.88</b></td><td class="c-p20 num"><b>300</b><small>4.41</small></td><td class="c-p5 num"><b>345</b><small>5.07</small></td><td class="c-p15 num"><b>524</b><small>7.71</small></td><td class="c-distance num">35666</td><td class="c-ftp num">300</td><td class="c-ftp-wkg num">4.41</td><td class="c-source"><span data-uk="Вимірювач потужності">Power Meter</span></td><td class="c-platform">Android</td></tr>
+<tr data-place="11" data-name="Oleksandr Shatov" data-club="" data-score="723" data-level="54" data-distance="5898" data-ftp="273" data-ftpwkg="4.20" data-time="4686.0" data-power="248" data-wkg="3.82" data-source="Smart Trainer" data-platform="Windows" data-p20="267" data-p5="303" data-p15="552" data-p20wkg="4.11" data-p5wkg="4.66" data-p15wkg="8.49"><td class="c-place"><span class="place">11</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/8028729/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/4c499f30-3403693" alt="" loading="lazy">Oleksandr Shatov</a></td><td class="c-score num">723</td><td class="c-level num">54</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:18:06</b><small>+3:50.89</small></td><td class="c-power num"><b>248</b></td><td class="c-wkg num"><b>3.82</b></td><td class="c-p20 num"><b>267</b><small>4.11</small></td><td class="c-p5 num"><b>303</b><small>4.66</small></td><td class="c-p15 num"><b>552</b><small>8.49</small></td><td class="c-distance num">5898</td><td class="c-ftp num">273</td><td class="c-ftp-wkg num">4.20</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="12" data-name="Valerii" data-club="BFCC" data-score="0" data-level="112" data-distance="38717" data-ftp="344" data-ftpwkg="4.47" data-time="4689.0" data-power="284" data-wkg="3.69" data-source="Smart Trainer" data-platform="Apple TV" data-p20="313" data-p5="349" data-p15="520" data-p20wkg="4.06" data-p5wkg="4.53" data-p15wkg="6.75"><td class="c-place"><span class="place">12</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/2934838/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/492f110f-1566071" alt="" loading="lazy">Valerii</a></td><td class="c-score num"><span class="unit">–</span></td><td class="c-level num">112</td><td class="c-club"><span class="club">BFCC</span></td><td class="c-time num"><b>1:18:09</b><small>+3:53.80</small></td><td class="c-power num"><b>284</b></td><td class="c-wkg num"><b>3.69</b></td><td class="c-p20 num"><b>313</b><small>4.06</small></td><td class="c-p5 num"><b>349</b><small>4.53</small></td><td class="c-p15 num"><b>520</b><small>6.75</small></td><td class="c-distance num">38717</td><td class="c-ftp num">344</td><td class="c-ftp-wkg num">4.47</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Apple TV</td></tr>
+<tr data-place="13" data-name="Yevhen S" data-club="" data-score="584" data-level="74" data-distance="12186" data-ftp="295" data-ftpwkg="3.99" data-time="4698.0" data-power="247" data-wkg="3.34" data-source="Smart Trainer" data-platform="macOS" data-p20="279" data-p5="319" data-p15="470" data-p20wkg="3.77" data-p5wkg="4.31" data-p15wkg="6.35"><td class="c-place"><span class="place">13</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/3869834/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/58455696-2628128" alt="" loading="lazy">Yevhen S</a></td><td class="c-score num">584</td><td class="c-level num">74</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:18:18</b><small>+4:02.72</small></td><td class="c-power num"><b>247</b></td><td class="c-wkg num"><b>3.34</b></td><td class="c-p20 num"><b>279</b><small>3.77</small></td><td class="c-p5 num"><b>319</b><small>4.31</small></td><td class="c-p15 num"><b>470</b><small>6.35</small></td><td class="c-distance num">12186</td><td class="c-ftp num">295</td><td class="c-ftp-wkg num">3.99</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="14" data-name="Alex Morozov" data-club="VeloGO KCT" data-score="809" data-level="69" data-distance="14824" data-ftp="330" data-ftpwkg="3.93" data-time="4722.0" data-power="310" data-wkg="3.69" data-source="Smart Trainer" data-platform="Windows" data-p20="337" data-p5="363" data-p15="725" data-p20wkg="4.01" data-p5wkg="4.32" data-p15wkg="8.63"><td class="c-place"><span class="place">14</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4488495/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/094c288d-2419029" alt="" loading="lazy">Alex Morozov</a></td><td class="c-score num">809</td><td class="c-level num">69</td><td class="c-club"><span class="club">VeloGO KCT</span></td><td class="c-time num"><b>1:18:42</b><small>+4:26.59</small></td><td class="c-power num"><b>310</b></td><td class="c-wkg num"><b>3.69</b></td><td class="c-p20 num"><b>337</b><small>4.01</small></td><td class="c-p5 num"><b>363</b><small>4.32</small></td><td class="c-p15 num"><b>725</b><small>8.63</small></td><td class="c-distance num">14824</td><td class="c-ftp num">330</td><td class="c-ftp-wkg num">3.93</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="15" data-name="Fursov Anton" data-club="" data-score="657" data-level="60" data-distance="15817" data-ftp="280" data-ftpwkg="4.29" data-time="4898.0" data-power="246" data-wkg="3.77" data-source="zPower" data-platform="macOS" data-p20="274" data-p5="324" data-p15="421" data-p20wkg="4.20" data-p5wkg="4.96" data-p15wkg="6.45"><td class="c-place"><span class="place">15</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/142035/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/ac7a03fa-97943" alt="" loading="lazy">Fursov Anton</a></td><td class="c-score num">657</td><td class="c-level num">60</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:21:38</b><small>+7:22.84</small></td><td class="c-power num"><b>246</b></td><td class="c-wkg num"><b>3.77</b></td><td class="c-p20 num"><b>274</b><small>4.20</small></td><td class="c-p5 num"><b>324</b><small>4.96</small></td><td class="c-p15 num"><b>421</b><small>6.45</small></td><td class="c-distance num">15817</td><td class="c-ftp num">280</td><td class="c-ftp-wkg num">4.29</td><td class="c-source">zPower</td><td class="c-platform">macOS</td></tr>
+<tr data-place="16" data-name="Lev Bios" data-club="Team Ukraine" data-score="521" data-level="70" data-distance="11598" data-ftp="252" data-ftpwkg="3.88" data-time="4943.0" data-power="219" data-wkg="3.37" data-source="Smart Trainer" data-platform="macOS" data-p20="242" data-p5="267" data-p15="618" data-p20wkg="3.72" data-p5wkg="4.11" data-p15wkg="9.51"><td class="c-place"><span class="place">16</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6228009/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/408c0611-2919880" alt="" loading="lazy">Lev Bios</a></td><td class="c-score num">521</td><td class="c-level num">70</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:22:23</b><small>+8:08.47</small></td><td class="c-power num"><b>219</b></td><td class="c-wkg num"><b>3.37</b></td><td class="c-p20 num"><b>242</b><small>3.72</small></td><td class="c-p5 num"><b>267</b><small>4.11</small></td><td class="c-p15 num"><b>618</b><small>9.51</small></td><td class="c-distance num">11598</td><td class="c-ftp num">252</td><td class="c-ftp-wkg num">3.88</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="17" data-name="Serge Amelin" data-club="" data-score="553" data-level="5" data-distance="55" data-ftp="312" data-ftpwkg="3.95" data-time="4944.0" data-power="301" data-wkg="3.81" data-source="zPower" data-platform="iOS" data-p20="323" data-p5="373" data-p15="675" data-p20wkg="4.09" data-p5wkg="4.72" data-p15wkg="8.54"><td class="c-place"><span class="place">17</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/8796328/racing" target="_blank" rel="noopener">Serge Amelin</a></td><td class="c-score num">553</td><td class="c-level num">5</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:22:24</b><small>+8:09.44</small></td><td class="c-power num"><b>301</b></td><td class="c-wkg num"><b>3.81</b></td><td class="c-p20 num"><b>323</b><small>4.09</small></td><td class="c-p5 num"><b>373</b><small>4.72</small></td><td class="c-p15 num"><b>675</b><small>8.54</small></td><td class="c-distance num">55</td><td class="c-ftp num">312</td><td class="c-ftp-wkg num">3.95</td><td class="c-source">zPower</td><td class="c-platform">iOS</td></tr>
+<tr data-place="18" data-name="Denis Khassai" data-club="" data-score="504" data-level="20" data-distance="836" data-ftp="275" data-ftpwkg="4.23" data-time="4967.0" data-power="246" data-wkg="3.78" data-source="Smart Trainer" data-platform="iOS" data-p20="263" data-p5="303" data-p15="445" data-p20wkg="4.05" data-p5wkg="4.66" data-p15wkg="6.85"><td class="c-place"><span class="place">18</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/8579588/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/cf933a06-3532012" alt="" loading="lazy">Denis Khassai</a></td><td class="c-score num">504</td><td class="c-level num">20</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:22:47</b><small>+8:32.42</small></td><td class="c-power num"><b>246</b></td><td class="c-wkg num"><b>3.78</b></td><td class="c-p20 num"><b>263</b><small>4.05</small></td><td class="c-p5 num"><b>303</b><small>4.66</small></td><td class="c-p15 num"><b>445</b><small>6.85</small></td><td class="c-distance num">836</td><td class="c-ftp num">275</td><td class="c-ftp-wkg num">4.23</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">iOS</td></tr>
+<tr data-place="19" data-name="Oleksii Shapoval" data-club="" data-score="468" data-level="59" data-distance="10262" data-ftp="257" data-ftpwkg="3.84" data-time="4998.0" data-power="204" data-wkg="3.04" data-source="Smart Trainer" data-platform="Apple TV" data-p20="222" data-p5="261" data-p15="752" data-p20wkg="3.31" data-p5wkg="3.90" data-p15wkg="11.22"><td class="c-place"><span class="place">19</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/1748866/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/172da309-2047697" alt="" loading="lazy">Oleksii Shapoval</a></td><td class="c-score num">468</td><td class="c-level num">59</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:23:18</b><small>+9:02.99</small></td><td class="c-power num"><b>204</b></td><td class="c-wkg num"><b>3.04</b></td><td class="c-p20 num"><b>222</b><small>3.31</small></td><td class="c-p5 num"><b>261</b><small>3.90</small></td><td class="c-p15 num"><b>752</b><small>11.22</small></td><td class="c-distance num">10262</td><td class="c-ftp num">257</td><td class="c-ftp-wkg num">3.84</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Apple TV</td></tr>
+<tr data-place="20" data-name="Roman Sobol" data-club="Team Ukraine" data-score="638" data-level="49" data-distance="5370" data-ftp="328" data-ftpwkg="4.21" data-time="4998.0" data-power="273" data-wkg="3.50" data-source="Smart Trainer" data-platform="iOS" data-p20="287" data-p5="325" data-p15="593" data-p20wkg="3.68" data-p5wkg="4.17" data-p15wkg="7.60"><td class="c-place"><span class="place">20</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/7200305/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/588d153a-3196881" alt="" loading="lazy">Roman Sobol</a></td><td class="c-score num">638</td><td class="c-level num">49</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:23:18</b><small>+9:03.67</small></td><td class="c-power num"><b>273</b></td><td class="c-wkg num"><b>3.50</b></td><td class="c-p20 num"><b>287</b><small>3.68</small></td><td class="c-p5 num"><b>325</b><small>4.17</small></td><td class="c-p15 num"><b>593</b><small>7.60</small></td><td class="c-distance num">5370</td><td class="c-ftp num">328</td><td class="c-ftp-wkg num">4.21</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">iOS</td></tr>
+<tr data-place="21" data-name="Serhii Nevzorov" data-club="" data-score="487" data-level="69" data-distance="12060" data-ftp="260" data-ftpwkg="3.66" data-time="4998.0" data-power="233" data-wkg="3.28" data-source="Smart Trainer" data-platform="macOS" data-p20="248" data-p5="292" data-p15="677" data-p20wkg="3.49" data-p5wkg="4.11" data-p15wkg="9.54"><td class="c-place"><span class="place">21</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4541177/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/98879a2d-2321487" alt="" loading="lazy">Serhii Nevzorov</a></td><td class="c-score num">487</td><td class="c-level num">69</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:23:18</b><small>+9:03.27</small></td><td class="c-power num"><b>233</b></td><td class="c-wkg num"><b>3.28</b></td><td class="c-p20 num"><b>248</b><small>3.49</small></td><td class="c-p5 num"><b>292</b><small>4.11</small></td><td class="c-p15 num"><b>677</b><small>9.54</small></td><td class="c-distance num">12060</td><td class="c-ftp num">260</td><td class="c-ftp-wkg num">3.66</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="22" data-name="Oleksii Kosteniuk" data-club="Team Ukraine" data-score="372" data-level="38" data-distance="3691" data-ftp="241" data-ftpwkg="3.44" data-time="4998.0" data-power="232" data-wkg="3.31" data-source="Power Meter" data-platform="iOS" data-p20="248" data-p5="285" data-p15="663" data-p20wkg="3.54" data-p5wkg="4.07" data-p15wkg="9.47"><td class="c-place"><span class="place">22</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/7669536/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/a47767dc-3287816" alt="" loading="lazy">Oleksii Kosteniuk</a></td><td class="c-score num">372</td><td class="c-level num">38</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:23:18</b><small>+9:03.47</small></td><td class="c-power num"><b>232</b></td><td class="c-wkg num"><b>3.31</b></td><td class="c-p20 num"><b>248</b><small>3.54</small></td><td class="c-p5 num"><b>285</b><small>4.07</small></td><td class="c-p15 num"><b>663</b><small>9.47</small></td><td class="c-distance num">3691</td><td class="c-ftp num">241</td><td class="c-ftp-wkg num">3.44</td><td class="c-source"><span data-uk="Вимірювач потужності">Power Meter</span></td><td class="c-platform">iOS</td></tr>
+<tr data-place="23" data-name="Misha Boyko" data-club="Fast Lane" data-score="430" data-level="79" data-distance="16229" data-ftp="248" data-ftpwkg="3.65" data-time="5067.0" data-power="232" data-wkg="3.41" data-source="Smart Trainer" data-platform="macOS" data-p20="250" data-p5="289" data-p15="371" data-p20wkg="3.68" data-p5wkg="4.25" data-p15wkg="5.46"><td class="c-place"><span class="place">23</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/1068092/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/0d823d83-554938" alt="" loading="lazy">Misha Boyko</a></td><td class="c-score num">430</td><td class="c-level num">79</td><td class="c-club"><span class="club">Fast Lane</span></td><td class="c-time num"><b>1:24:27</b><small>+10:11.59</small></td><td class="c-power num"><b>232</b></td><td class="c-wkg num"><b>3.41</b></td><td class="c-p20 num"><b>250</b><small>3.68</small></td><td class="c-p5 num"><b>289</b><small>4.25</small></td><td class="c-p15 num"><b>371</b><small>5.46</small></td><td class="c-distance num">16229</td><td class="c-ftp num">248</td><td class="c-ftp-wkg num">3.65</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="24" data-name="Andrii Pyrkh" data-club="" data-score="445" data-level="31" data-distance="2010" data-ftp="269" data-ftpwkg="3.49" data-time="5104.0" data-power="234" data-wkg="3.04" data-source="zPower" data-platform="Windows" data-p20="269" data-p5="305" data-p15="402" data-p20wkg="3.49" data-p5wkg="3.96" data-p15wkg="5.22"><td class="c-place"><span class="place">24</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6763780/racing" target="_blank" rel="noopener">Andrii Pyrkh</a></td><td class="c-score num">445</td><td class="c-level num">31</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:25:04</b><small>+10:49.44</small></td><td class="c-power num"><b>234</b></td><td class="c-wkg num"><b>3.04</b></td><td class="c-p20 num"><b>269</b><small>3.49</small></td><td class="c-p5 num"><b>305</b><small>3.96</small></td><td class="c-p15 num"><b>402</b><small>5.22</small></td><td class="c-distance num">2010</td><td class="c-ftp num">269</td><td class="c-ftp-wkg num">3.49</td><td class="c-source">zPower</td><td class="c-platform">Windows</td></tr>
+<tr data-place="25" data-name="Kirill Pitsevych" data-club="Team Ukraine" data-score="492" data-level="49" data-distance="5384" data-ftp="254" data-ftpwkg="3.58" data-time="5114.0" data-power="210" data-wkg="2.96" data-source="Smart Trainer" data-platform="Windows" data-p20="234" data-p5="290" data-p15="426" data-p20wkg="3.30" data-p5wkg="4.08" data-p15wkg="6.00"><td class="c-place"><span class="place">25</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/5415073/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/aa615dce-3516315" alt="" loading="lazy">Kirill Pitsevych</a></td><td class="c-score num">492</td><td class="c-level num">49</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:25:14</b><small>+10:58.96</small></td><td class="c-power num"><b>210</b></td><td class="c-wkg num"><b>2.96</b></td><td class="c-p20 num"><b>234</b><small>3.30</small></td><td class="c-p5 num"><b>290</b><small>4.08</small></td><td class="c-p15 num"><b>426</b><small>6.00</small></td><td class="c-distance num">5384</td><td class="c-ftp num">254</td><td class="c-ftp-wkg num">3.58</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="26" data-name="Clement Popkov" data-club="Team Ukraine" data-score="0" data-level="79" data-distance="26900" data-ftp="276" data-ftpwkg="3.68" data-time="5133.0" data-power="263" data-wkg="3.51" data-source="zPower" data-platform="iOS" data-p20="280" data-p5="300" data-p15="350" data-p20wkg="3.73" data-p5wkg="4.00" data-p15wkg="4.67"><td class="c-place"><span class="place">26</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/194470/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/485d7b95-138176" alt="" loading="lazy">Clement Popkov</a></td><td class="c-score num"><span class="unit">–</span></td><td class="c-level num">79</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:25:33</b><small>+11:18.14</small></td><td class="c-power num"><b>263</b></td><td class="c-wkg num"><b>3.51</b></td><td class="c-p20 num"><b>280</b><small>3.73</small></td><td class="c-p5 num"><b>300</b><small>4.00</small></td><td class="c-p15 num"><b>350</b><small>4.67</small></td><td class="c-distance num">26900</td><td class="c-ftp num">276</td><td class="c-ftp-wkg num">3.68</td><td class="c-source">zPower</td><td class="c-platform">iOS</td></tr>
+<tr data-place="27" data-name="Pavlo Koshubinskyi" data-club="" data-score="390" data-level="49" data-distance="5812" data-ftp="254" data-ftpwkg="3.63" data-time="5211.0" data-power="226" data-wkg="3.23" data-source="Smart Trainer" data-platform="Windows" data-p20="247" data-p5="273" data-p15="362" data-p20wkg="3.53" data-p5wkg="3.90" data-p15wkg="5.17"><td class="c-place"><span class="place">27</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/7815362/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/4be2e569-3323830" alt="" loading="lazy">Pavlo Koshubinskyi</a></td><td class="c-score num">390</td><td class="c-level num">49</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:26:51</b><small>+12:35.86</small></td><td class="c-power num"><b>226</b></td><td class="c-wkg num"><b>3.23</b></td><td class="c-p20 num"><b>247</b><small>3.53</small></td><td class="c-p5 num"><b>273</b><small>3.90</small></td><td class="c-p15 num"><b>362</b><small>5.17</small></td><td class="c-distance num">5812</td><td class="c-ftp num">254</td><td class="c-ftp-wkg num">3.63</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="28" data-name="Valeriy Kysil" data-club="Team Ukraine" data-score="444" data-level="94" data-distance="25611" data-ftp="274" data-ftpwkg="3.11" data-time="5324.0" data-power="243" data-wkg="2.76" data-source="Smart Trainer" data-platform="Windows" data-p20="268" data-p5="301" data-p15="508" data-p20wkg="3.04" data-p5wkg="3.41" data-p15wkg="5.76"><td class="c-place"><span class="place">28</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/5310443/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/928d5bd2-2884941" alt="" loading="lazy">Valeriy Kysil</a></td><td class="c-score num">444</td><td class="c-level num">94</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:28:44</b><small>+14:28.75</small></td><td class="c-power num"><b>243</b></td><td class="c-wkg num"><b>2.76</b></td><td class="c-p20 num"><b>268</b><small>3.04</small></td><td class="c-p5 num"><b>301</b><small>3.41</small></td><td class="c-p15 num"><b>508</b><small>5.76</small></td><td class="c-distance num">25611</td><td class="c-ftp num">274</td><td class="c-ftp-wkg num">3.11</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="29" data-name="Ruslan Yat" data-club="" data-score="330" data-level="65" data-distance="9851" data-ftp="263" data-ftpwkg="3.17" data-time="5328.0" data-power="239" data-wkg="2.88" data-source="Smart Trainer" data-platform="macOS" data-p20="257" data-p5="280" data-p15="461" data-p20wkg="3.10" data-p5wkg="3.37" data-p15wkg="5.55"><td class="c-place"><span class="place">29</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/2959363/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/33090e57-2534810" alt="" loading="lazy">Ruslan Yat</a></td><td class="c-score num">330</td><td class="c-level num">65</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:28:48</b><small>+14:33.27</small></td><td class="c-power num"><b>239</b></td><td class="c-wkg num"><b>2.88</b></td><td class="c-p20 num"><b>257</b><small>3.10</small></td><td class="c-p5 num"><b>280</b><small>3.37</small></td><td class="c-p15 num"><b>461</b><small>5.55</small></td><td class="c-distance num">9851</td><td class="c-ftp num">263</td><td class="c-ftp-wkg num">3.17</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="30" data-name="Serhiy Sheygets" data-club="" data-score="417" data-level="53" data-distance="4618" data-ftp="270" data-ftpwkg="3.29" data-time="5334.0" data-power="234" data-wkg="2.85" data-source="Smart Trainer" data-platform="Windows" data-p20="257" data-p5="295" data-p15="806" data-p20wkg="3.13" data-p5wkg="3.60" data-p15wkg="9.83"><td class="c-place"><span class="place">30</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/5295731/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/34beb4ce-3356512" alt="" loading="lazy">Serhiy Sheygets</a></td><td class="c-score num">417</td><td class="c-level num">53</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:28:54</b><small>+14:38.64</small></td><td class="c-power num"><b>234</b></td><td class="c-wkg num"><b>2.85</b></td><td class="c-p20 num"><b>257</b><small>3.13</small></td><td class="c-p5 num"><b>295</b><small>3.60</small></td><td class="c-p15 num"><b>806</b><small>9.83</small></td><td class="c-distance num">4618</td><td class="c-ftp num">270</td><td class="c-ftp-wkg num">3.29</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="31" data-name="Denys Bondarenko" data-club="Team Ukraine" data-score="419" data-level="50" data-distance="4791" data-ftp="255" data-ftpwkg="3.19" data-time="5334.0" data-power="219" data-wkg="2.74" data-source="Smart Trainer" data-platform="Windows" data-p20="235" data-p5="279" data-p15="573" data-p20wkg="2.94" data-p5wkg="3.49" data-p15wkg="7.16"><td class="c-place"><span class="place">31</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/7714838/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/2f8cc616-3312104" alt="" loading="lazy">Denys Bondarenko</a></td><td class="c-score num">419</td><td class="c-level num">50</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:28:54</b><small>+14:38.80</small></td><td class="c-power num"><b>219</b></td><td class="c-wkg num"><b>2.74</b></td><td class="c-p20 num"><b>235</b><small>2.94</small></td><td class="c-p5 num"><b>279</b><small>3.49</small></td><td class="c-p15 num"><b>573</b><small>7.16</small></td><td class="c-distance num">4791</td><td class="c-ftp num">255</td><td class="c-ftp-wkg num">3.19</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="32" data-name="Oleksandr Redko" data-club="" data-score="486" data-level="10" data-distance="232" data-ftp="252" data-ftpwkg="3.76" data-time="5336.0" data-power="223" data-wkg="3.33" data-source="Smart Trainer" data-platform="macOS" data-p20="254" data-p5="283" data-p15="399" data-p20wkg="3.79" data-p5wkg="4.22" data-p15wkg="5.96"><td class="c-place"><span class="place">32</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/7280890/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/47ac211f-3212136" alt="" loading="lazy">Oleksandr Redko</a></td><td class="c-score num">486</td><td class="c-level num">10</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:28:56</b><small>+14:41.24</small></td><td class="c-power num"><b>223</b></td><td class="c-wkg num"><b>3.33</b></td><td class="c-p20 num"><b>254</b><small>3.79</small></td><td class="c-p5 num"><b>283</b><small>4.22</small></td><td class="c-p15 num"><b>399</b><small>5.96</small></td><td class="c-distance num">232</td><td class="c-ftp num">252</td><td class="c-ftp-wkg num">3.76</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="33" data-name="Dmitro Hrechko" data-club="" data-score="489" data-level="51" data-distance="7938" data-ftp="292" data-ftpwkg="3.65" data-time="5339.0" data-power="247" data-wkg="3.09" data-source="Smart Trainer" data-platform="macOS" data-p20="264" data-p5="288" data-p15="362" data-p20wkg="3.30" data-p5wkg="3.60" data-p15wkg="4.53"><td class="c-place"><span class="place">33</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4577328/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/8281479b-2281731" alt="" loading="lazy">Dmitro Hrechko</a></td><td class="c-score num">489</td><td class="c-level num">51</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:28:59</b><small>+14:43.79</small></td><td class="c-power num"><b>247</b></td><td class="c-wkg num"><b>3.09</b></td><td class="c-p20 num"><b>264</b><small>3.30</small></td><td class="c-p5 num"><b>288</b><small>3.60</small></td><td class="c-p15 num"><b>362</b><small>4.53</small></td><td class="c-distance num">7938</td><td class="c-ftp num">292</td><td class="c-ftp-wkg num">3.65</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="34" data-name="Dmytro Naumenko" data-club="Team Ukraine" data-score="427" data-level="17" data-distance="705" data-ftp="292" data-ftpwkg="3.44" data-time="5462.0" data-power="253" data-wkg="2.98" data-source="Smart Trainer" data-platform="macOS" data-p20="261" data-p5="285" data-p15="688" data-p20wkg="3.07" data-p5wkg="3.35" data-p15wkg="8.09"><td class="c-place"><span class="place">34</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/5357963/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/7035fd6e-3515908" alt="" loading="lazy">Dmytro Naumenko</a></td><td class="c-score num">427</td><td class="c-level num">17</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:31:02</b><small>+16:47.23</small></td><td class="c-power num"><b>253</b></td><td class="c-wkg num"><b>2.98</b></td><td class="c-p20 num"><b>261</b><small>3.07</small></td><td class="c-p5 num"><b>285</b><small>3.35</small></td><td class="c-p15 num"><b>688</b><small>8.09</small></td><td class="c-distance num">705</td><td class="c-ftp num">292</td><td class="c-ftp-wkg num">3.44</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="35" data-name="Vitalii L." data-club="Team Ukraine" data-score="502" data-level="78" data-distance="16591" data-ftp="254" data-ftpwkg="3.05" data-time="5537.0" data-power="223" data-wkg="2.68" data-source="Smart Trainer" data-platform="Windows" data-p20="250" data-p5="287" data-p15="565" data-p20wkg="3.00" data-p5wkg="3.45" data-p15wkg="6.79"><td class="c-place"><span class="place">35</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4663792/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/6a7e03b6-2880322" alt="" loading="lazy">Vitalii L.</a></td><td class="c-score num">502</td><td class="c-level num">78</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:32:17</b><small>+18:01.98</small></td><td class="c-power num"><b>223</b></td><td class="c-wkg num"><b>2.68</b></td><td class="c-p20 num"><b>250</b><small>3.00</small></td><td class="c-p5 num"><b>287</b><small>3.45</small></td><td class="c-p15 num"><b>565</b><small>6.79</small></td><td class="c-distance num">16591</td><td class="c-ftp num">254</td><td class="c-ftp-wkg num">3.05</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="36" data-name="Andrii Mykhalets" data-club="01CC" data-score="427" data-level="17" data-distance="678" data-ftp="228" data-ftpwkg="3.92" data-time="5582.0" data-power="179" data-wkg="3.08" data-source="Smart Trainer" data-platform="iOS" data-p20="193" data-p5="208" data-p15="298" data-p20wkg="3.32" data-p5wkg="3.57" data-p15wkg="5.12"><td class="c-place"><span class="place">36</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/7651163/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/4aea62d0-3498750" alt="" loading="lazy">Andrii Mykhalets</a></td><td class="c-score num">427</td><td class="c-level num">17</td><td class="c-club"><span class="club">01CC</span></td><td class="c-time num"><b>1:33:02</b><small>+18:46.60</small></td><td class="c-power num"><b>179</b></td><td class="c-wkg num"><b>3.08</b></td><td class="c-p20 num"><b>193</b><small>3.32</small></td><td class="c-p5 num"><b>208</b><small>3.57</small></td><td class="c-p15 num"><b>298</b><small>5.12</small></td><td class="c-distance num">678</td><td class="c-ftp num">228</td><td class="c-ftp-wkg num">3.92</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">iOS</td></tr>
+<tr data-place="37" data-name="Aleksey Andreyev" data-club="" data-score="380" data-level="58" data-distance="8217" data-ftp="253" data-ftpwkg="3.16" data-time="5620.0" data-power="211" data-wkg="2.64" data-source="Smart Trainer" data-platform="Windows" data-p20="239" data-p5="262" data-p15="345" data-p20wkg="2.99" data-p5wkg="3.27" data-p15wkg="4.31"><td class="c-place"><span class="place">37</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/1379431/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/a1577813-715806" alt="" loading="lazy">Aleksey Andreyev</a></td><td class="c-score num">380</td><td class="c-level num">58</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:33:40</b><small>+19:24.53</small></td><td class="c-power num"><b>211</b></td><td class="c-wkg num"><b>2.64</b></td><td class="c-p20 num"><b>239</b><small>2.99</small></td><td class="c-p5 num"><b>262</b><small>3.27</small></td><td class="c-p15 num"><b>345</b><small>4.31</small></td><td class="c-distance num">8217</td><td class="c-ftp num">253</td><td class="c-ftp-wkg num">3.16</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="38" data-name="Oleksiy Korolkov" data-club="Team Ukraine" data-score="527" data-level="114" data-distance="34981" data-ftp="295" data-ftpwkg="3.83" data-time="5887.0" data-power="179" data-wkg="2.32" data-source="Smart Trainer" data-platform="macOS" data-p20="201" data-p5="217" data-p15="839" data-p20wkg="2.61" data-p5wkg="2.82" data-p15wkg="10.90"><td class="c-place"><span class="place">38</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4493207/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/f689d7e4-2254266" alt="" loading="lazy">Oleksiy Korolkov</a></td><td class="c-score num">527</td><td class="c-level num">114</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:38:07</b><small>+23:51.55</small></td><td class="c-power num"><b>179</b></td><td class="c-wkg num"><b>2.32</b></td><td class="c-p20 num"><b>201</b><small>2.61</small></td><td class="c-p5 num"><b>217</b><small>2.82</small></td><td class="c-p15 num"><b>839</b><small>10.90</small></td><td class="c-distance num">34981</td><td class="c-ftp num">295</td><td class="c-ftp-wkg num">3.83</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="39" data-name="Andrii Korolov" data-club="BFCC" data-score="471" data-level="74" data-distance="11917" data-ftp="286" data-ftpwkg="3.18" data-time="5887.0" data-power="211" data-wkg="2.34" data-source="Smart Trainer" data-platform="macOS" data-p20="264" data-p5="298" data-p15="848" data-p20wkg="2.93" data-p5wkg="3.31" data-p15wkg="9.42"><td class="c-place"><span class="place">39</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/5920296/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/939f4698-2814274" alt="" loading="lazy">Andrii Korolov</a></td><td class="c-score num">471</td><td class="c-level num">74</td><td class="c-club"><span class="club">BFCC</span></td><td class="c-time num"><b>1:38:07</b><small>+23:51.83</small></td><td class="c-power num"><b>211</b></td><td class="c-wkg num"><b>2.34</b></td><td class="c-p20 num"><b>264</b><small>2.93</small></td><td class="c-p5 num"><b>298</b><small>3.31</small></td><td class="c-p15 num"><b>848</b><small>9.42</small></td><td class="c-distance num">11917</td><td class="c-ftp num">286</td><td class="c-ftp-wkg num">3.18</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="40" data-name="Vladyslav Baranovskyi" data-club="" data-score="239" data-level="16" data-distance="611" data-ftp="198" data-ftpwkg="2.64" data-time="5992.0" data-power="181" data-wkg="2.41" data-source="Smart Trainer" data-platform="Windows" data-p20="206" data-p5="221" data-p15="343" data-p20wkg="2.75" data-p5wkg="2.95" data-p15wkg="4.57"><td class="c-place"><span class="place">40</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/8556727/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/7cf1ca7a-3484318" alt="" loading="lazy">Vladyslav Baranovskyi</a></td><td class="c-score num">239</td><td class="c-level num">16</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:39:52</b><small>+25:37.10</small></td><td class="c-power num"><b>181</b></td><td class="c-wkg num"><b>2.41</b></td><td class="c-p20 num"><b>206</b><small>2.75</small></td><td class="c-p5 num"><b>221</b><small>2.95</small></td><td class="c-p15 num"><b>343</b><small>4.57</small></td><td class="c-distance num">611</td><td class="c-ftp num">198</td><td class="c-ftp-wkg num">2.64</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="41" data-name="Maksym Savychenko" data-club="" data-score="277" data-level="12" data-distance="328" data-ftp="210" data-ftpwkg="2.50" data-time="6063.0" data-power="193" data-wkg="2.30" data-source="zPower" data-platform="iOS" data-p20="208" data-p5="231" data-p15="378" data-p20wkg="2.48" data-p5wkg="2.75" data-p15wkg="4.50"><td class="c-place"><span class="place">41</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/8641389/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/9ec3463f-3511789" alt="" loading="lazy">Maksym Savychenko</a></td><td class="c-score num">277</td><td class="c-level num">12</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:41:03</b><small>+26:47.63</small></td><td class="c-power num"><b>193</b></td><td class="c-wkg num"><b>2.30</b></td><td class="c-p20 num"><b>208</b><small>2.48</small></td><td class="c-p5 num"><b>231</b><small>2.75</small></td><td class="c-p15 num"><b>378</b><small>4.50</small></td><td class="c-distance num">328</td><td class="c-ftp num">210</td><td class="c-ftp-wkg num">2.50</td><td class="c-source">zPower</td><td class="c-platform">iOS</td></tr>
+<tr data-place="42" data-name="Nick Skorenko" data-club="" data-score="183" data-level="35" data-distance="2674" data-ftp="226" data-ftpwkg="2.38" data-time="6108.0" data-power="204" data-wkg="2.15" data-source="Smart Trainer" data-platform="macOS" data-p20="237" data-p5="254" data-p15="381" data-p20wkg="2.49" data-p5wkg="2.67" data-p15wkg="4.01"><td class="c-place"><span class="place">42</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/434026/racing" target="_blank" rel="noopener">Nick Skorenko</a></td><td class="c-score num">183</td><td class="c-level num">35</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:41:48</b><small>+27:32.56</small></td><td class="c-power num"><b>204</b></td><td class="c-wkg num"><b>2.15</b></td><td class="c-p20 num"><b>237</b><small>2.49</small></td><td class="c-p5 num"><b>254</b><small>2.67</small></td><td class="c-p15 num"><b>381</b><small>4.01</small></td><td class="c-distance num">2674</td><td class="c-ftp num">226</td><td class="c-ftp-wkg num">2.38</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="43" data-name="Volodymyr Marchuk" data-club="" data-score="0" data-level="44" data-distance="4437" data-ftp="247" data-ftpwkg="2.78" data-time="6123.0" data-power="177" data-wkg="1.99" data-source="Smart Trainer" data-platform="macOS" data-p20="213" data-p5="242" data-p15="537" data-p20wkg="2.39" data-p5wkg="2.72" data-p15wkg="6.03"><td class="c-place"><span class="place">43</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6999494/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/cb91079c-3511586" alt="" loading="lazy">Volodymyr Marchuk</a></td><td class="c-score num"><span class="unit">–</span></td><td class="c-level num">44</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:42:03</b><small>+27:47.98</small></td><td class="c-power num"><b>177</b></td><td class="c-wkg num"><b>1.99</b></td><td class="c-p20 num"><b>213</b><small>2.39</small></td><td class="c-p5 num"><b>242</b><small>2.72</small></td><td class="c-p15 num"><b>537</b><small>6.03</small></td><td class="c-distance num">4437</td><td class="c-ftp num">247</td><td class="c-ftp-wkg num">2.78</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">macOS</td></tr>
+<tr data-place="44" data-name="Yurii Khamatulin" data-club="" data-score="285" data-level="11" data-distance="263" data-ftp="250" data-ftpwkg="3.47" data-time="6124.0" data-power="185" data-wkg="2.57" data-source="zPower" data-platform="Android" data-p20="221" data-p5="251" data-p15="402" data-p20wkg="3.07" data-p5wkg="3.49" data-p15wkg="5.58"><td class="c-place"><span class="place">44</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6190809/racing" target="_blank" rel="noopener">Yurii Khamatulin</a></td><td class="c-score num">285</td><td class="c-level num">11</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:42:04</b><small>+27:49.50</small></td><td class="c-power num"><b>185</b></td><td class="c-wkg num"><b>2.57</b></td><td class="c-p20 num"><b>221</b><small>3.07</small></td><td class="c-p5 num"><b>251</b><small>3.49</small></td><td class="c-p15 num"><b>402</b><small>5.58</small></td><td class="c-distance num">263</td><td class="c-ftp num">250</td><td class="c-ftp-wkg num">3.47</td><td class="c-source">zPower</td><td class="c-platform">Android</td></tr>
+<tr data-place="45" data-name="Vadim Fedorchuk" data-club="" data-score="173" data-level="102" data-distance="24317" data-ftp="231" data-ftpwkg="2.51" data-time="6270.0" data-power="179" data-wkg="1.95" data-source="Power Meter" data-platform="Windows" data-p20="192" data-p5="208" data-p15="494" data-p20wkg="2.09" data-p5wkg="2.26" data-p15wkg="5.37"><td class="c-place"><span class="place">45</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/1727373/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/5057782b-2325654" alt="" loading="lazy">Vadim Fedorchuk</a></td><td class="c-score num">173</td><td class="c-level num">102</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:44:30</b><small>+30:15.41</small></td><td class="c-power num"><b>179</b></td><td class="c-wkg num"><b>1.95</b></td><td class="c-p20 num"><b>192</b><small>2.09</small></td><td class="c-p5 num"><b>208</b><small>2.26</small></td><td class="c-p15 num"><b>494</b><small>5.37</small></td><td class="c-distance num">24317</td><td class="c-ftp num">231</td><td class="c-ftp-wkg num">2.51</td><td class="c-source"><span data-uk="Вимірювач потужності">Power Meter</span></td><td class="c-platform">Windows</td></tr>
+<tr data-place="46" data-name="Oleksandr Kondratenko" data-club="" data-score="217" data-level="51" data-distance="5012" data-ftp="237" data-ftpwkg="2.86" data-time="6312.0" data-power="154" data-wkg="1.86" data-source="Smart Trainer" data-platform="Windows" data-p20="176" data-p5="204" data-p15="314" data-p20wkg="2.12" data-p5wkg="2.46" data-p15wkg="3.78"><td class="c-place"><span class="place">46</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6019922/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/69b8a909-2869015" alt="" loading="lazy">Oleksandr Kondratenko</a></td><td class="c-score num">217</td><td class="c-level num">51</td><td class="c-club"><span class="club"></span></td><td class="c-time num"><b>1:45:12</b><small>+30:56.94</small></td><td class="c-power num"><b>154</b></td><td class="c-wkg num"><b>1.86</b></td><td class="c-p20 num"><b>176</b><small>2.12</small></td><td class="c-p5 num"><b>204</b><small>2.46</small></td><td class="c-p15 num"><b>314</b><small>3.78</small></td><td class="c-distance num">5012</td><td class="c-ftp num">237</td><td class="c-ftp-wkg num">2.86</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section id="women" role="tabpanel" aria-labelledby="women-tab" hidden>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="c-place" scope="col"><div class="col"><button type="button" class="sort" data-sort="place"><span data-uk="#">#</span></button></div></th><th class="c-name" scope="col"><div class="col"><button type="button" class="sort" data-sort="name" title="Name without club tag or emoji" data-uk-title="Ім&#x27;я без клубу та емодзі"><span data-uk="Ім&#x27;я">Name</span></button></div></th><th class="c-score num" scope="col"><div class="col"><button type="button" class="sort" data-sort="score" title="Zwift Racing Score" data-uk-title="Гоночний рейтинг Zwift"><span data-uk="Рейтинг">Score</span></button></div></th><th class="c-level num" scope="col"><div class="col"><button type="button" class="sort" data-sort="level" title="Zwift level" data-uk-title="Рівень у Zwift"><span data-uk="Рівень">Level</span></button></div></th><th class="c-club" scope="col"><div class="col"><button type="button" class="sort" data-sort="club" title="Club from the rider&#x27;s name" data-uk-title="Клуб з імені"><span data-uk="Клуб">Club</span></button></div></th><th class="c-time num" scope="col"><div class="col"><button type="button" class="sort" data-sort="time"><span data-uk="Час · Відставання">Time · Gap</span></button></div></th><th class="c-power num" scope="col"><div class="col"><button type="button" class="sort" data-sort="power" title="Average watts" data-uk-title="Середні вати"><span data-uk="Вати">Watts</span></button></div></th><th class="c-wkg num" scope="col"><div class="col"><button type="button" class="sort" data-sort="wkg" title="Average W/kg" data-uk-title="Середні Вт/кг"><span data-uk="Вт/кг">W/kg</span></button></div></th><th class="c-p20 num" scope="col"><div class="col"><button type="button" class="sort" data-sort="p20" title="Best 20-min watts" data-uk-title="Найкращі вати за 20 хв"><span data-uk="20 хв">20 min</span> <span class="u" data-uk="Вт · Вт/кг">W · W/kg</span></button></div></th><th class="c-p5 num" scope="col"><div class="col"><button type="button" class="sort" data-sort="p5" title="Best 5-min watts" data-uk-title="Найкращі вати за 5 хв"><span data-uk="5 хв">5 min</span> <span class="u" data-uk="Вт · Вт/кг">W · W/kg</span></button></div></th><th class="c-p15 num" scope="col"><div class="col"><button type="button" class="sort" data-sort="p15" title="Best 15-sec watts" data-uk-title="Найкращі вати за 15 с"><span data-uk="15 с">15 sec</span> <span class="u" data-uk="Вт · Вт/кг">W · W/kg</span></button></div></th><th class="c-distance num" scope="col"><div class="col"><button type="button" class="sort" data-sort="distance" title="Lifetime distance ridden in Zwift" data-uk-title="Загальна дистанція в Zwift"><span data-uk="Дистанція">Distance</span> <span class="u" data-uk="км">km</span></button></div></th><th class="c-ftp num" scope="col"><div class="col"><button type="button" class="sort" data-sort="ftp" title="FTP from the Zwift profile" data-uk-title="FTP з профілю Zwift"><span data-uk="FTP">FTP</span> <span class="u" data-uk="Вт">W</span></button></div></th><th class="c-ftp-wkg num" scope="col"><div class="col"><button type="button" class="sort" data-sort="ftpwkg" title="FTP divided by weight from the Zwift profile" data-uk-title="FTP, поділене на вагу, з профілю Zwift"><span data-uk="FTP/кг">FTP/kg</span> <span class="u" data-uk="Вт/кг">W/kg</span></button></div></th><th class="c-source" scope="col"><div class="col"><button type="button" class="sort" data-sort="source" title="Power source from the Zwift profile" data-uk-title="Джерело потужності з профілю Zwift"><span data-uk="Джерело потужності">Power source</span></button></div></th><th class="c-platform" scope="col"><div class="col"><button type="button" class="sort" data-sort="platform" title="Platform running Zwift, from the Zwift profile" data-uk-title="Платформа, на якій запущено Zwift, з профілю Zwift"><span data-uk="Платформа">Platform</span></button></div></th></tr></thead>
+        <tbody>
+<tr class="p1" data-place="1" data-name="Julia Rudnik-Hrynkiv" data-club="Team Ukraine" data-score="0" data-level="95" data-distance="18992" data-ftp="231" data-ftpwkg="3.67" data-time="5012.0" data-power="211" data-wkg="3.35" data-source="Smart Trainer" data-platform="Windows" data-p20="221" data-p5="240" data-p15="357" data-p20wkg="3.51" data-p5wkg="3.81" data-p15wkg="5.67"><td class="c-place"><span class="place">1</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/4791960/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/e9913ed6-2388644" alt="" loading="lazy">Julia Rudnik-Hrynkiv</a></td><td class="c-score num"><span class="unit">–</span></td><td class="c-level num">95</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:23:32</b><small>+0.00</small></td><td class="c-power num"><b>211</b></td><td class="c-wkg num"><b>3.35</b></td><td class="c-p20 num"><b>221</b><small>3.51</small></td><td class="c-p5 num"><b>240</b><small>3.81</small></td><td class="c-p15 num"><b>357</b><small>5.67</small></td><td class="c-distance num">18992</td><td class="c-ftp num">231</td><td class="c-ftp-wkg num">3.67</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">Windows</td></tr>
+<tr class="p2" data-place="2" data-name="Maryana Habryeliv" data-club="Team Ukraine" data-score="277" data-level="42" data-distance="3547" data-ftp="219" data-ftpwkg="3.91" data-time="5641.0" data-power="175" data-wkg="3.13" data-source="Smart Trainer" data-platform="iOS" data-p20="193" data-p5="207" data-p15="241" data-p20wkg="3.45" data-p5wkg="3.70" data-p15wkg="4.30"><td class="c-place"><span class="place">2</span></td><td class="c-name"><a href="https://www.zwift.com/athlete/6840580/racing" target="_blank" rel="noopener"><img class="avatar" src="https://static-cdn.zwift.com/prod/profile/e8cb056d-3118287" alt="" loading="lazy">Maryana Habryeliv</a></td><td class="c-score num">277</td><td class="c-level num">42</td><td class="c-club"><span class="club">Team Ukraine</span></td><td class="c-time num"><b>1:34:01</b><small>+10:28.80</small></td><td class="c-power num"><b>175</b></td><td class="c-wkg num"><b>3.13</b></td><td class="c-p20 num"><b>193</b><small>3.45</small></td><td class="c-p5 num"><b>207</b><small>3.70</small></td><td class="c-p15 num"><b>241</b><small>4.30</small></td><td class="c-distance num">3547</td><td class="c-ftp num">219</td><td class="c-ftp-wkg num">3.91</td><td class="c-source"><span data-uk="Смарт-тренажер">Smart Trainer</span></td><td class="c-platform">iOS</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  </div>
+  <section id="insights" aria-labelledby="insights-title">
+    <div class="sheet-head">
+      <h2 id="insights-title"><span data-uk="Аналітика гонки">Race insights</span></h2>
+      <div class="club-filters" id="club-filters" role="group" aria-label="Filter by club"></div>
+    </div>
+    <div class="kpi-strip" id="kpi-strip"></div>
+    <div class="insights-grid">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title" data-uk="Дослідження">Explore</h3>
+            <p class="chart-sub" id="explore-note"></p>
+          </div>
+          <div class="axis-pick">
+            <label>X <select id="explore-x"></select></label>
+            <label>Y <select id="explore-y"></select></label>
+          </div>
+        </div>
+        <svg id="chart-explore" class="chart-svg" aria-label="Scatter plot of two rider metrics"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title" data-uk="Що визначає результат">What drives the result</h3>
+            <p class="chart-sub" data-uk="Рангова кореляція з часом фінішу. Натисніть рядок, щоб побачити графік">Rank correlation with finish time. Click a row to plot it</p>
+          </div>
+        </div>
+        <svg id="chart-drivers" class="chart-svg" aria-label="Correlation of each metric with finish time"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title" data-uk="Хронологія фінішу">Finish timeline</h3>
+            <p class="chart-sub" data-uk="Відставання від переможця; гонщики в межах 15 с утворюють групу">Gap to the winner; riders within 15s form a pack</p>
+          </div>
+          <div class="seg" id="packs-color-toggle" role="group">
+            <button type="button" data-mode="pack" aria-pressed="true" data-uk="Групи">Packs</button>
+            <button type="button" data-mode="club" aria-pressed="false" data-uk="Клуби">Clubs</button>
+          </div>
+        </div>
+        <svg id="chart-timeline" class="chart-svg" aria-label="Finish gaps timeline"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title" data-uk="Крива потужності">Power curve</h3>
+            <p class="chart-sub" data-uk="Призери проти медіани та середніх 50% учасників">Podium vs. field median and middle 50%</p>
+          </div>
+          <div class="seg" id="curve-unit-toggle" role="group">
+            <button type="button" data-unit="wkg" aria-pressed="true" data-uk="Вт/кг">W/kg</button>
+            <button type="button" data-unit="watts" aria-pressed="false" data-uk="Вати">Watts</button>
+          </div>
+        </div>
+        <svg id="chart-curve" class="chart-svg" aria-label="Peak power curve"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title" data-uk="Профіль учасників">Field profile</h3>
+            <p class="chart-sub" data-uk="Чим топ-10 відрізняється від решти">How the top 10 differ from the rest</p>
+          </div>
+        </div>
+        <svg id="chart-profile" class="chart-svg" aria-label="Rider profile distributions"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title" data-uk="Клуби та обладнання">Clubs &amp; setup</h3>
+            <p class="chart-sub" data-uk="Середні Вт/кг і найкраще місце в кожній групі">Average W/kg and best place in each group</p>
+          </div>
+          <div class="seg" id="groups-toggle" role="group">
+            <button type="button" data-tab="clubs" aria-pressed="true" data-uk="Клуби">Clubs</button>
+            <button type="button" data-tab="setup" aria-pressed="false" data-uk="Обладнання">Setup</button>
+          </div>
+        </div>
+        <div id="chart-groups"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+
+<div class="ticker bottom" aria-hidden="true">
+  <div class="track">
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+    <span>© Zero One (01) CC 2026 <i class="checker"></i></span>
+  </div>
+</div>
+
+<script>
+function setLang(lang) {
+  const isUk = lang === "uk";
+  document.documentElement.lang = isUk ? "uk" : "en";
+  for (const el of document.querySelectorAll("[data-uk]")) {
+    el.dataset.en ??= el.textContent;
+    el.textContent = isUk ? el.dataset.uk : el.dataset.en;
+  }
+  for (const el of document.querySelectorAll("[data-uk-title]")) {
+    el.dataset.enTitle ??= el.title;
+    el.title = isUk ? el.dataset.ukTitle : el.dataset.enTitle;
+  }
+  for (const b of document.querySelectorAll(".lang button")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  if (typeof renderInsights === "function") renderInsights();
+}
+
+for (const b of document.querySelectorAll(".lang button")) {
+  b.addEventListener("click", () => {
+    setLang(b.dataset.lang);
+    try { localStorage.setItem("lang", b.dataset.lang); } catch {}
+  });
+}
+
+for (const section of document.querySelectorAll("section")) {
+  const tbody = section.querySelector("tbody");
+  if (!tbody) continue;
+  const rows = [...tbody.querySelectorAll("tr")];
+  const sorts = [...section.querySelectorAll("thead .sort")];
+
+  function sortBy(button) {
+    const key = button.dataset.sort;
+    const dir = button.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+    for (const s of sorts) s.removeAttribute("aria-sort");
+    button.setAttribute("aria-sort", dir);
+    const sign = dir === "ascending" ? 1 : -1;
+    const value = r => key === "name" || key === "club" || key === "source" || key === "platform" ? r.dataset[key] : Number(r.dataset[key]);
+    rows.sort((a, b) => {
+      const va = value(a), vb = value(b);
+      if (typeof va === "string") {
+        if (!va !== !vb) return va ? -1 : 1; // riders without a club, power source or platform go last
+        return sign * va.localeCompare(vb) || a.dataset.place - b.dataset.place;
+      }
+      return sign * (va - vb) || a.dataset.place - b.dataset.place;
+    });
+    tbody.prepend(...rows);
+  }
+
+  for (const s of sorts) s.addEventListener("click", () => sortBy(s));
+}
+
+function showSheet(id) {
+  for (const tab of document.querySelectorAll(".gender-tabs [role=tab]")) {
+    const selected = tab.getAttribute("aria-controls") === id;
+    tab.setAttribute("aria-selected", String(selected));
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+  document.getElementById("insights").hidden = id !== "men"; // too few women for insights
+  if (id === "men" && chartWidth() !== W) renderInsights(); // the window may have resized while hidden
+}
+
+for (const tab of document.querySelectorAll(".gender-tabs [role=tab]")) {
+  tab.addEventListener("click", () => showSheet(tab.getAttribute("aria-controls")));
+}
+
+// --- Race insights (men only) ---
+const CLUB_COLORS = {
+  "BFCC": "#ff006d",
+  "Team Ukraine": "#00d4ff",
+  "VeloGO KCT": "#e8b923",
+  "Fast Lane": "#3dd68c",
+  "01CC": "#b700fa",
+};
+const FALLBACK_COLORS = ["#f97316", "#a78bfa", "#22d3ee", "#f43f5e", "#84cc16"];
+const UNATTACHED_COLOR = "#6e7681";
+const PACK_COLORS = ["#ff006d", "#b700fa", "#00d4ff", "#3dd68c", "#e8b923", "#f97316", "#8aa1a7"];
+const PODIUM_COLORS = ["#e8b923", "#b9c2c9", "#c9814a"];
+const FASTER_COLOR = "#3dd68c";
+const SLOWER_COLOR = "#ff006d";
+const TOP10_COLOR = "#ff006d";
+const REST_COLOR = "#8aa1a7";
+const PACK_GAP = 15; // seconds; a bigger gap to the rider ahead starts a new pack
+let W = 540; // width of every chart's viewBox: the card's width, so text keeps its CSS size on phones
+
+const t = (en, ukText) => (document.documentElement.lang === "uk" ? ukText : en);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+function quantile(xs, q) {
+  const s = [...xs].sort((a, b) => a - b);
+  const i = (s.length - 1) * q;
+  const lo = Math.floor(i);
+  return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo);
+}
+const median = xs => quantile(xs, 0.5);
+
+function fmtDuration(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.round(sec % 60);
+  return h > 0
+    ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+    : `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function fmtGap(sec) {
+  if (sec <= 0.05) return "+0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return m > 0 ? `+${m}:${String(s).padStart(2, "0")}` : `+${s}s`;
+}
+
+// Rider metrics that can be plotted and correlated; 0 means unknown.
+const METRICS = {
+  time: { en: "Finish time", uk: "Час фінішу", fmt: fmtDuration },
+  wkg: { en: "Avg W/kg", uk: "Середні Вт/кг", unit: ["W/kg", "Вт/кг"], digits: 2 },
+  watts: { en: "Avg watts", uk: "Середні вати", unit: ["W", "Вт"] },
+  effort: { en: "Avg watts, % of FTP", uk: "Середні вати, % FTP", unit: ["%", "%"] },
+  p15wkg: { en: "15s peak W/kg", uk: "Пік 15 с, Вт/кг", unit: ["W/kg", "Вт/кг"], digits: 1 },
+  p5wkg: { en: "5min peak W/kg", uk: "Пік 5 хв, Вт/кг", unit: ["W/kg", "Вт/кг"], digits: 2 },
+  p20wkg: { en: "20min peak W/kg", uk: "Пік 20 хв, Вт/кг", unit: ["W/kg", "Вт/кг"], digits: 2 },
+  ftp: { en: "FTP", uk: "FTP", unit: ["W", "Вт"] },
+  ftpwkg: { en: "FTP/kg", uk: "FTP/кг", unit: ["W/kg", "Вт/кг"], digits: 2 },
+  score: { en: "Racing score", uk: "Гоночний рейтинг" },
+  level: { en: "Zwift level", uk: "Рівень у Zwift" },
+  distance: { en: "Zwift distance", uk: "Дистанція в Zwift", unit: ["km", "км"] },
+};
+const label = key => t(METRICS[key].en, METRICS[key].uk);
+
+function fmt(key, v) {
+  const m = METRICS[key];
+  if (m.fmt) return m.fmt(v);
+  const num = v.toFixed(m.digits ?? 0);
+  return m.unit ? `${num} ${t(...m.unit)}` : num;
+}
+
+const fmtTick = (key, v) => (key === "time" ? fmtDuration(v) : METRICS[key].digits ? v.toFixed(1) : String(Math.round(v)));
+const metricLine = (key, r) => `${esc(label(key))}: <b>${fmt(key, r[key])}</b>`;
+
+const riders = [...document.querySelectorAll("#men tbody tr")].map(tr => {
+  const d = tr.dataset;
+  const n = key => Number(d[key]) || 0;
+  const ftp = n("ftp"), watts = n("power");
+  return {
+    tr,
+    place: n("place"),
+    name: d.name || "",
+    club: d.club || "",
+    source: d.source || "",
+    platform: d.platform || "",
+    time: n("time"),
+    timeText: tr.querySelector(".c-time b")?.textContent || "",
+    gapText: tr.querySelector(".c-time small")?.textContent || "",
+    wkg: n("wkg"),
+    watts,
+    effort: ftp ? (watts / ftp) * 100 : 0,
+    p15: n("p15"),
+    p5: n("p5"),
+    p20: n("p20"),
+    p15wkg: n("p15wkg"),
+    p5wkg: n("p5wkg"),
+    p20wkg: n("p20wkg"),
+    ftp,
+    ftpwkg: n("ftpwkg"),
+    score: n("score"),
+    level: n("level"),
+    distance: n("distance"),
+  };
+}).sort((a, b) => a.place - b.place);
+
+const clubs = [...new Set(riders.map(r => r.club).filter(Boolean))];
+const state = { club: "ALL", x: "wkg", y: "time", packsMode: "pack", curveUnit: "wkg", groupsTab: "clubs" };
+
+const has = key => r => r[key] > 0;
+const isActive = r => state.club === "ALL" || r.club === (state.club === "__NONE__" ? "" : state.club);
+const activeRiders = () => riders.filter(isActive);
+
+function clubColor(club) {
+  if (!club) return UNATTACHED_COLOR;
+  return CLUB_COLORS[club] || FALLBACK_COLORS[clubs.indexOf(club) % FALLBACK_COLORS.length];
+}
+
+const tooltipEl = document.getElementById("chart-tooltip");
+function showTip(evt, html) {
+  tooltipEl.innerHTML = html;
+  tooltipEl.classList.add("visible");
+  const pad = 12;
+  const r = tooltipEl.getBoundingClientRect();
+  let x = evt.clientX + pad;
+  let y = evt.clientY - r.height - pad;
+  if (x + r.width > window.innerWidth - 8) x = evt.clientX - r.width - pad;
+  if (y < 8) y = evt.clientY + pad;
+  tooltipEl.style.left = `${x}px`;
+  tooltipEl.style.top = `${y}px`;
+}
+function hideTip() {
+  tooltipEl.classList.remove("visible");
+}
+function withTip(el, html) {
+  el.addEventListener("mousemove", evt => showTip(evt, html()));
+  el.addEventListener("mouseleave", hideTip);
+  return el;
+}
+
+function focusRider(r) {
+  r.tr.scrollIntoView({ behavior: "smooth", block: "center" });
+  r.tr.classList.remove("row-flash");
+  void r.tr.offsetWidth;
+  r.tr.classList.add("row-flash");
+  setTimeout(() => r.tr.classList.remove("row-flash"), 1400);
+}
+
+function svgEl(tag, attrs = {}, text) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function resetSvg(id, height) {
+  const svg = document.getElementById(id);
+  svg.innerHTML = "";
+  svg.setAttribute("viewBox", `0 0 ${W} ${height}`);
+  return svg;
+}
+
+const scale = (d0, d1, r0, r1) => v => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0);
+
+function padded(xs, frac = 0.08) {
+  const lo = Math.min(...xs), hi = Math.max(...xs);
+  const pad = (hi - lo) * frac || 1;
+  return [lo - pad, hi + pad];
+}
+
+function riderTip(r, lines) {
+  const head = `<b>${r.place} · ${esc(r.name)}</b><br>`
+    + `<span class="tt-muted">${esc(r.club || t("No club", "Без клубу"))} · ${esc(r.timeText)} (${esc(r.gapText)})</span>`;
+  return head + lines.map(l => `<br>${l}`).join("");
+}
+
+function riderDot(svg, r, cx, cy, color, lines, radius = 5) {
+  const dot = svgEl("circle", {
+    cx, cy, r: radius,
+    fill: color,
+    opacity: isActive(r) ? 0.9 : 0.14,
+    stroke: "rgba(0,0,0,.5)",
+    "stroke-width": 1,
+    class: "dot-pt",
+  });
+  withTip(dot, () => riderTip(r, lines));
+  dot.addEventListener("click", () => focusRider(r));
+  svg.appendChild(dot);
+}
+
+// Horizontal and vertical grid with 5 ticks on each axis.
+function drawGrid(svg, { sx, sy, xs, ys, xTick, yTick, box: [left, top, right, bottom] }) {
+  for (let i = 0; i <= 4; i++) {
+    const ty = ys[0] + ((ys[1] - ys[0]) * i) / 4;
+    svg.appendChild(svgEl("line", { x1: left, y1: sy(ty), x2: right, y2: sy(ty), class: "grid-line" }));
+    svg.appendChild(svgEl("text", { x: left - 6, y: sy(ty) + 4, "text-anchor": "end" }, yTick(ty)));
+    if (!xs) continue;
+    const tx = xs[0] + ((xs[1] - xs[0]) * i) / 4;
+    svg.appendChild(svgEl("line", { x1: sx(tx), y1: top, x2: sx(tx), y2: bottom, class: "grid-line" }));
+    svg.appendChild(svgEl("text", { x: sx(tx), y: bottom + 16, "text-anchor": "middle" }, xTick(tx)));
+  }
+}
+
+function ranks(xs) {
+  const order = xs.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+  const result = [];
+  for (let i = 0; i < order.length;) {
+    let j = i;
+    while (j + 1 < order.length && order[j + 1][0] === order[i][0]) j++;
+    for (let k = i; k <= j; k++) result[order[k][1]] = (i + j) / 2; // ties share their average rank
+    i = j + 1;
+  }
+  return result;
+}
+
+function pearson(xs, ys) {
+  const mx = mean(xs), my = mean(ys);
+  let num = 0, dx = 0, dy = 0;
+  xs.forEach((x, i) => {
+    num += (x - mx) * (ys[i] - my);
+    dx += (x - mx) ** 2;
+    dy += (ys[i] - my) ** 2;
+  });
+  return dx && dy ? num / Math.sqrt(dx * dy) : 0;
+}
+
+// Spearman ρ between two metrics over riders that have both.
+function correlation(a, b) {
+  const list = riders.filter(r => r[a] > 0 && r[b] > 0);
+  const rho = list.length < 5 ? 0 : pearson(ranks(list.map(r => r[a])), ranks(list.map(r => r[b])));
+  return { rho, n: list.length };
+}
+
+function renderClubFilters() {
+  const wrap = document.getElementById("club-filters");
+  const items = [
+    { key: "ALL", label: t("All", "Усі"), count: riders.length, color: "#fff" },
+    ...clubs.map(c => ({ key: c, label: c, count: riders.filter(r => r.club === c).length, color: clubColor(c) })),
+  ];
+  const noClub = riders.filter(r => !r.club).length;
+  if (noClub) items.push({ key: "__NONE__", label: t("No club", "Без клубу"), count: noClub, color: UNATTACHED_COLOR });
+  wrap.innerHTML = "";
+  for (const item of items) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "club-pill";
+    btn.setAttribute("aria-pressed", String(state.club === item.key));
+    btn.innerHTML = `<span class="dot" style="background:${item.color}"></span><span>${esc(item.label)}</span><span style="color:var(--muted)">${item.count}</span>`;
+    btn.addEventListener("click", () => {
+      state.club = item.key;
+      renderInsights();
+    });
+    wrap.appendChild(btn);
+  }
+}
+
+// Rider with the highest (or, with dir = -1, lowest) known value.
+function bestBy(list, key, dir = 1) {
+  const known = list.filter(has(key));
+  return known.length ? known.reduce((a, b) => ((b[key] - a[key]) * dir > 0 ? b : a)) : null;
+}
+
+function renderKPIs() {
+  const list = activeRiders();
+  const unit = text => ` <span class="kpi-unit">${text}</span>`;
+  const card = (title, r, val, sub) => ({ title, val: r ? val(r) : "–", sub: r ? `${esc(r.name)} · ${sub(r)}` : "" });
+  const fieldMedian = key => median(list.filter(has(key)).map(r => r[key]));
+  const [first, second] = riders;
+  const fewestKm = bestBy(list, "distance", -1);
+  const cards = [
+    {
+      title: t("Winning margin", "Відрив переможця"),
+      val: second ? fmtGap(second.time - first.time) : "–",
+      sub: second ? `${esc(first.name)} vs ${esc(second.name)}` : "",
+    },
+    card(t("Top avg W/kg", "Найвищі середні Вт/кг"), bestBy(list, "wkg"),
+      r => r.wkg.toFixed(2) + unit(t("W/kg", "Вт/кг")),
+      () => `${t("median", "медіана")} ${fieldMedian("wkg").toFixed(2)}`),
+    card(t("Peak 15s sprint", "Піковий спринт 15 с"), bestBy(list, "p15"),
+      r => r.p15 + unit(t("W", "Вт")),
+      r => fmt("p15wkg", r.p15wkg)),
+    card(t("Hardest effort", "Найважче зусилля"), bestBy(list, "effort"),
+      r => Math.round(r.effort) + unit(t("% of FTP", "% FTP")),
+      r => `${r.watts} ${t("W vs FTP", "Вт проти FTP")} ${r.ftp}`),
+    card(t("Most Zwift km", "Найбільше км у Zwift"), bestBy(list, "distance"),
+      r => Math.round(r.distance).toLocaleString("en").replaceAll(",", " ") + unit(t("km", "км")),
+      () => `${t("fewest", "найменше")}: ${esc(fewestKm.name)}, ${Math.round(fewestKm.distance)}`),
+  ];
+  document.getElementById("kpi-strip").innerHTML = cards.map(c => `
+    <div class="kpi-card">
+      <p class="kpi-label">${c.title}</p>
+      <p class="kpi-val">${c.val}</p>
+      <p class="kpi-sub">${c.sub}</p>
+    </div>
+  `).join("");
+}
+
+function renderExplore() {
+  for (const [id, prop] of [["explore-x", "x"], ["explore-y", "y"]]) {
+    const select = document.getElementById(id);
+    select.innerHTML = Object.keys(METRICS).map(k => `<option value="${k}">${esc(label(k))}</option>`).join("");
+    select.value = state[prop];
+  }
+  const H = 310, ml = 66, mr = 18, mt = 16, mb = 38;
+  const svg = resetSvg("chart-explore", H);
+  const note = document.getElementById("explore-note");
+  const { x, y } = state;
+  const list = riders.filter(r => r[x] > 0 && r[y] > 0);
+  note.textContent = "";
+  if (list.length < 2) return;
+
+  const xs = padded(list.map(r => r[x]));
+  const ys = padded(list.map(r => r[y]));
+  const sx = scale(xs[0], xs[1], ml, W - mr);
+  const sy = y === "time" ? scale(ys[0], ys[1], mt, H - mb) : scale(ys[0], ys[1], H - mb, mt); // faster finish at the top
+  drawGrid(svg, { sx, sy, xs, ys, xTick: v => fmtTick(x, v), yTick: v => fmtTick(y, v), box: [ml, mt, W - mr, H - mb] });
+  svg.appendChild(svgEl("text", { x: ml + (W - mr - ml) / 2, y: H - 6, "text-anchor": "middle", class: "axis-label" }, label(x)));
+  svg.appendChild(svgEl("text", {
+    x: 0, y: 0, transform: `translate(12 ${mt + (H - mb - mt) / 2}) rotate(-90)`, "text-anchor": "middle", class: "axis-label",
+  }, label(y)));
+
+  // Least-squares trend line.
+  const mx = mean(list.map(r => r[x])), my = mean(list.map(r => r[y]));
+  const slope = list.reduce((s, r) => s + (r[x] - mx) * (r[y] - my), 0) / list.reduce((s, r) => s + (r[x] - mx) ** 2, 0);
+  if (Number.isFinite(slope)) {
+    const lo = Math.min(...list.map(r => r[x])), hi = Math.max(...list.map(r => r[x]));
+    const at = v => sy(my + slope * (v - mx));
+    svg.appendChild(svgEl("line", { x1: sx(lo), y1: at(lo), x2: sx(hi), y2: at(hi), class: "trend" }));
+  }
+
+  for (const r of list) riderDot(svg, r, sx(r[x]), sy(r[y]), clubColor(r.club), [metricLine(x, r), metricLine(y, r)]);
+
+  const { rho, n } = correlation(x, y);
+  note.textContent = `${t("Rank correlation", "Рангова кореляція")} ρ = ${rho >= 0 ? "+" : ""}${rho.toFixed(2)} · ${n} ${t("riders", "гонщ.")}`;
+}
+
+function renderDrivers() {
+  const rows = Object.keys(METRICS)
+    .filter(key => key !== "time")
+    .map(key => {
+      const { rho, n } = correlation(key, "time");
+      return { key, rho: -rho, n }; // positive: a higher value goes with a faster finish
+    })
+    .filter(row => row.n >= 5)
+    .sort((a, b) => b.rho - a.rho);
+  const rowH = 17, mt = 4, mb = 34;
+  const H = mt + rows.length * rowH + mb;
+  const svg = resetSvg("chart-drivers", H);
+  const half = (W - 210) / 2, center = W - 15 - half, bottom = H - mb;
+
+  for (const v of [-1, -0.5, 0, 0.5, 1]) {
+    const px = center + v * half;
+    svg.appendChild(svgEl("line", { x1: px, y1: mt, x2: px, y2: bottom, class: v ? "grid-line" : "zero-line" }));
+    svg.appendChild(svgEl("text", { x: px, y: bottom + 14, "text-anchor": "middle" }, v > 0 ? `+${v}` : v));
+  }
+  const slowerX = W < 440 ? 0 : center - half; // narrow charts lack room for both captions under the bars
+  svg.appendChild(svgEl("text", { x: slowerX, y: H - 4, class: "axis-label" }, t("← slower finish", "← повільніший фініш")));
+  svg.appendChild(svgEl("text", { x: center + half, y: H - 4, "text-anchor": "end", class: "axis-label" }, t("faster finish →", "швидший фініш →")));
+
+  rows.forEach((row, i) => {
+    const cy = mt + i * rowH + rowH / 2;
+    const g = svgEl("g", { class: row.key === state.x ? "driver selected" : "driver" });
+    g.appendChild(svgEl("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }));
+    g.appendChild(svgEl("text", { x: 150, y: cy + 4, "text-anchor": "end" }, label(row.key)));
+    g.appendChild(svgEl("text", { x: 188, y: cy + 4, "text-anchor": "end", class: "num" }, `${row.rho >= 0 ? "+" : ""}${row.rho.toFixed(2)}`));
+    g.appendChild(svgEl("rect", {
+      x: row.rho >= 0 ? center : center + row.rho * half,
+      y: cy - rowH / 2 + 3,
+      width: Math.max(1, Math.abs(row.rho) * half),
+      height: rowH - 6,
+      rx: 2,
+      fill: row.rho >= 0 ? FASTER_COLOR : SLOWER_COLOR,
+    }));
+    withTip(g, () => `<b>${esc(label(row.key))}</b><br>ρ = ${row.rho.toFixed(2)} · ${row.n} ${t("riders", "гонщ.")}<br>`
+      + (row.rho >= 0 ? t("Higher value, faster finish", "Більше значення — швидший фініш") : t("Higher value, slower finish", "Більше значення — повільніший фініш"))
+      + `<br><span class="tt-muted">${t("Click to plot against finish time", "Натисніть, щоб порівняти з часом фінішу")}</span>`);
+    g.addEventListener("click", () => {
+      state.x = row.key;
+      state.y = "time";
+      renderExplore();
+      renderDrivers();
+    });
+    svg.appendChild(g);
+  });
+}
+
+function renderTimeline() {
+  const list = riders.filter(has("time")).sort((a, b) => a.time - b.time);
+  if (!list.length) return resetSvg("chart-timeline", 0);
+  const lead = list[0].time;
+  const maxGap = Math.max(list.at(-1).time - lead, 60);
+  const ml = 18, mr = 18, mt = 24, mb = 38, rowH = 11;
+  const sx = scale(0, maxGap, ml, W - mr);
+
+  // Stack riders that would overlap: rows 0, +1, -1, +2, -2...
+  let pack = 0;
+  const placed = [];
+  for (const [i, r] of list.entries()) {
+    if (i && r.time - list[i - 1].time > PACK_GAP) pack++;
+    const cx = sx(r.time - lead);
+    let level = 0;
+    for (let k = 1; placed.some(p => p.level === level && Math.abs(p.cx - cx) < rowH); k++) level = k % 2 ? (k + 1) / 2 : -k / 2;
+    placed.push({ r, cx, level, pack });
+  }
+  const levels = placed.map(p => p.level);
+  const minL = Math.min(...levels), maxL = Math.max(...levels);
+  const H = Math.max(180, mt + (maxL - minL + 1) * rowH + mb + 16);
+  const svg = resetSvg("chart-timeline", H);
+  const bottom = H - mb;
+  const mid = mt + (bottom - mt) / 2 - ((maxL + minL) / 2) * rowH;
+
+  const step = [30, 60, 120, 300, 600, 900, 1800].find(s => maxGap / s <= 6) || 3600;
+  for (let g = 0; g <= maxGap; g += step) {
+    svg.appendChild(svgEl("line", { x1: sx(g), y1: mt, x2: sx(g), y2: bottom, class: "grid-line" }));
+    svg.appendChild(svgEl("text", { x: sx(g), y: bottom + 16, "text-anchor": "middle" }, fmtGap(g)));
+  }
+  svg.appendChild(svgEl("text", { x: W / 2, y: H - 6, "text-anchor": "middle", class: "axis-label" }, t("Gap to the winner", "Відставання від переможця")));
+
+  const packSize = id => placed.filter(p => p.pack === id).length;
+  for (let id = 0; id <= pack; id++) {
+    const members = placed.filter(p => p.pack === id);
+    if (members.length < 2) continue;
+    const x0 = Math.min(...members.map(p => p.cx)) - 8, x1 = Math.max(...members.map(p => p.cx)) + 8;
+    svg.appendChild(svgEl("rect", { x: x0, y: mt, width: x1 - x0, height: bottom - mt, rx: 6, class: "pack-band" }));
+    if (members.length >= 3) svg.appendChild(svgEl("text", { x: (x0 + x1) / 2, y: mt - 8, "text-anchor": "middle", class: "axis-label" }, `×${members.length}`));
+  }
+
+  for (const p of placed) {
+    const color = state.packsMode === "pack" ? PACK_COLORS[p.pack % PACK_COLORS.length] : clubColor(p.r.club);
+    riderDot(svg, p.r, p.cx, mid + p.level * rowH, color, [
+      `${t("Pack", "Група")} ${p.pack + 1}: <b>${packSize(p.pack)}</b> ${t("riders", "гонщ.")}`,
+      metricLine("wkg", p.r),
+    ]);
+  }
+}
+
+function renderCurve() {
+  const H = 310, ml = 44, mr = 28, mt = 16, mb = 38;
+  const svg = resetSvg("chart-curve", H);
+  const isWkg = state.curveUnit === "wkg";
+  const raceSec = Math.max(median(riders.filter(has("time")).map(r => r.time)), 1800);
+  const points = [
+    { sec: 15, label: "15s", get: r => (isWkg ? r.p15wkg : r.p15) },
+    { sec: 300, label: "5min", get: r => (isWkg ? r.p5wkg : r.p5) },
+    { sec: 1200, label: "20min", get: r => (isWkg ? r.p20wkg : r.p20) },
+    { sec: raceSec, label: t("Race avg", "Сер. за гонку"), get: r => (isWkg ? r.wkg : r.watts) },
+  ];
+  const list = riders.filter(r => points.every(p => p.get(r) > 0));
+  if (list.length < 2) return;
+
+  const ys = padded(list.flatMap(r => points.map(p => p.get(r))), 0.05);
+  const sx = sec => scale(Math.log(15), Math.log(raceSec), ml, W - mr)(Math.log(sec));
+  const sy = scale(ys[0], ys[1], H - mb, mt);
+  const unitText = isWkg ? t("W/kg", "Вт/кг") : t("W", "Вт");
+  drawGrid(svg, { sx, sy, ys, yTick: v => (isWkg ? v.toFixed(1) : Math.round(v)), box: [ml, mt, W - mr, H - mb] });
+  for (const p of points) {
+    svg.appendChild(svgEl("line", { x1: sx(p.sec), y1: mt, x2: sx(p.sec), y2: H - mb, class: "grid-line" }));
+    svg.appendChild(svgEl("text", { x: sx(p.sec), y: H - mb + 16, "text-anchor": "middle" }, p.label));
+  }
+  svg.appendChild(svgEl("text", { x: ml + (W - mr - ml) / 2, y: H - 6, "text-anchor": "middle", class: "axis-label" },
+    `${t("Peak power by duration", "Пікова потужність за тривалістю")}, ${unitText}`));
+
+  const stats = points.map(p => {
+    const vals = list.map(p.get);
+    return { x: sx(p.sec), q25: quantile(vals, 0.25), q50: median(vals), q75: quantile(vals, 0.75) };
+  });
+  const band = [...stats.map(s => `${s.x},${sy(s.q75)}`), ...[...stats].reverse().map(s => `${s.x},${sy(s.q25)}`)];
+  svg.appendChild(svgEl("polygon", { points: band.join(" "), class: "curve-band" }));
+  svg.appendChild(svgEl("polyline", { points: stats.map(s => `${s.x},${sy(s.q50)}`).join(" "), class: "curve-median" }));
+  stats.forEach((s, i) => {
+    const hit = svgEl("circle", { cx: s.x, cy: sy(s.q50), r: 6, fill: "transparent" });
+    withTip(hit, () => `<b>${esc(points[i].label)} · ${t("field", "учасники")}</b><br>`
+      + `${t("Median", "Медіана")}: <b>${s.q50.toFixed(isWkg ? 2 : 0)} ${unitText}</b><br>`
+      + `${t("Middle 50%", "Середні 50%")}: ${s.q25.toFixed(isWkg ? 2 : 0)}–${s.q75.toFixed(isWkg ? 2 : 0)}`);
+    svg.appendChild(hit);
+  });
+
+  const podium = list.filter(r => r.place <= 3);
+  const highlighted = state.club === "ALL" ? podium : [...new Set([...podium, ...list.filter(isActive)])];
+  for (const r of highlighted.reverse()) { // podium drawn last, on top
+    const color = podium.includes(r) && isActive(r) ? PODIUM_COLORS[r.place - 1] : clubColor(r.club);
+    svg.appendChild(svgEl("polyline", {
+      points: points.map(p => `${sx(p.sec)},${sy(p.get(r))}`).join(" "),
+      fill: "none",
+      stroke: color,
+      "stroke-width": podium.includes(r) ? 2.5 : 1.5,
+      opacity: isActive(r) ? 0.95 : 0.2,
+    }));
+    const lines = points.map(p => `${esc(p.label)}: <b>${p.get(r).toFixed(isWkg ? 2 : 0)} ${unitText}</b>`);
+    for (const p of points) riderDot(svg, r, sx(p.sec), sy(p.get(r)), color, lines, 3.5);
+  }
+}
+
+function renderProfile() {
+  const strips = [
+    ["ftpwkg", "FTP/kg", "FTP/кг"],
+    ["level", "Level", "Рівень"],
+    ["distance", "Zwift km", "Км у Zwift"],
+    ["score", "Score", "Рейтинг"],
+  ];
+  const rowH = 32, mt = 6, mb = 26, left = 96, right = W - 108;
+  const H = mt + strips.length * rowH + mb;
+  const svg = resetSvg("chart-profile", H);
+  const isTop10 = r => r.place <= 10;
+
+  strips.forEach(([key, en, ukText], i) => {
+    const list = riders.filter(has(key));
+    const cy = mt + i * rowH + rowH / 2;
+    svg.appendChild(svgEl("text", { x: 0, y: cy + 4, class: "axis-label" }, t(en, ukText)));
+    if (list.length < 2) return;
+    const vals = list.map(r => r[key]);
+    const xs = padded(vals, 0.04);
+    const sx = scale(xs[0], xs[1], left, right);
+    svg.appendChild(svgEl("line", { x1: left, y1: cy, x2: right, y2: cy, class: "grid-line" }));
+    for (const r of list) {
+      const jitter = ((r.place * 37) % 7 - 3) * 1.6; // deterministic spread so equal values don't hide each other
+      riderDot(svg, r, sx(r[key]), cy + jitter, isTop10(r) ? TOP10_COLOR : REST_COLOR, [metricLine(key, r)], 4);
+    }
+    const fieldMed = median(vals);
+    const topVals = list.filter(isTop10).map(r => r[key]);
+    svg.appendChild(svgEl("line", { x1: sx(fieldMed), y1: cy - 10, x2: sx(fieldMed), y2: cy + 10, class: "median-tick" }));
+    svg.appendChild(svgEl("text", { x: W, y: cy - 2, "text-anchor": "end" }, fmt(key, fieldMed)));
+    if (!topVals.length) return;
+    const topMed = median(topVals);
+    const tx = sx(topMed);
+    svg.appendChild(svgEl("path", { d: `M${tx - 4},${cy - 14} L${tx + 4},${cy - 14} L${tx},${cy - 8} Z`, fill: TOP10_COLOR }));
+    svg.appendChild(svgEl("text", { x: W, y: cy + 11, "text-anchor": "end", style: `fill:${TOP10_COLOR}` }, fmt(key, topMed)));
+  });
+
+  const ly = H - 8;
+  const lx = W < 440 ? 0 : left; // narrow charts lack room to indent the legend
+  const legend = [
+    [svgEl("circle", { cx: lx + 4, cy: ly - 4, r: 4, fill: TOP10_COLOR }), lx + 12, t("Top 10", "Топ-10")],
+    [svgEl("circle", { cx: lx + 64, cy: ly - 4, r: 4, fill: REST_COLOR }), lx + 72, t("Others", "Інші")],
+    [svgEl("line", { x1: lx + 120, y1: ly - 10, x2: lx + 120, y2: ly + 2, class: "median-tick" }), lx + 126, t("Field median", "Медіана")],
+    [svgEl("path", { d: `M${lx + 206},${ly - 9} L${lx + 214},${ly - 9} L${lx + 210},${ly - 3} Z`, fill: TOP10_COLOR }), lx + 220, t("Top-10 median", "Медіана топ-10")],
+  ];
+  for (const [mark, x, text] of legend) {
+    svg.appendChild(mark);
+    svg.appendChild(svgEl("text", { x, y: ly }, text));
+  }
+}
+
+function barList(rows) {
+  return `<div class="bar-list">${rows.map(r => `
+    <div class="bar-row">
+      <span class="bar-name">${r.label}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${r.frac * 100}%;background:${r.color}"></div></div>
+      <span class="bar-val">${r.value}</span>
+    </div>
+  `).join("")}</div>`;
+}
+
+function groupRows(groups, color) {
+  const rows = [...groups].map(([name, list]) => {
+    const known = list.filter(has("wkg"));
+    return {
+      name,
+      count: list.length,
+      avg: known.length ? mean(known.map(r => r.wkg)) : 0,
+      best: Math.min(...list.map(r => r.place)),
+      color: color(name),
+    };
+  });
+  const max = Math.max(...rows.map(r => r.avg), 0.01);
+  return rows.map(r => ({
+    label: `${esc(r.name || t("No club", "Без клубу"))} <span class="muted">(${r.count})</span>`,
+    color: r.color,
+    frac: r.avg / max,
+    value: `${r.avg.toFixed(2)} ${t("W/kg", "Вт/кг")} · ${t("best", "найкраще")} #${r.best}`,
+    avg: r.avg,
+  }));
+}
+
+function groupBy(list, keyOf) {
+  const groups = new Map();
+  for (const r of list) {
+    const key = keyOf(r);
+    if (key !== null) groups.set(key, [...(groups.get(key) || []), r]);
+  }
+  return groups;
+}
+
+function renderGroups() {
+  const wrap = document.getElementById("chart-groups");
+  const list = activeRiders();
+
+  if (state.groupsTab === "clubs") {
+    const rows = groupRows(groupBy(riders, r => r.club), clubColor).sort((a, b) => b.avg - a.avg);
+    wrap.innerHTML = barList(rows);
+    return;
+  }
+
+  const counts = key => {
+    const groups = groupBy(list, r => r[key] || t("Unknown", "Невідомо"));
+    return [...groups].sort((a, b) => b[1].length - a[1].length).map(([name, members]) => ({
+      label: esc(name),
+      frac: members.length / Math.max(1, list.length),
+      value: `${members.length} <span class="muted">(${Math.round((members.length / Math.max(1, list.length)) * 100)}%)</span>`,
+    }));
+  };
+  const section = (title, rows, color) => `
+    <p class="kpi-label" style="margin:0 0 8px">${title}</p>
+    ${barList(rows.map(r => ({ ...r, color })))}
+  `;
+  wrap.innerHTML = section(t("Power source", "Джерело потужності"), counts("source"), "var(--accent)")
+    + `<div style="height:14px"></div>`
+    + section(t("Platform", "Платформа"), counts("platform"), "var(--pink)");
+}
+
+function wireToggle(id, prop, attr) {
+  const wrap = document.getElementById(id);
+  for (const btn of wrap.querySelectorAll("button")) {
+    btn.addEventListener("click", () => {
+      state[prop] = btn.dataset[attr];
+      for (const b of wrap.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === btn));
+      renderInsights();
+    });
+  }
+}
+
+wireToggle("packs-color-toggle", "packsMode", "mode");
+wireToggle("curve-unit-toggle", "curveUnit", "unit");
+wireToggle("groups-toggle", "groupsTab", "tab");
+for (const [id, prop] of [["explore-x", "x"], ["explore-y", "y"]]) {
+  document.getElementById(id).addEventListener("change", evt => {
+    state[prop] = evt.target.value;
+    renderExplore();
+  });
+}
+
+function chartWidth() {
+  const w = document.getElementById("chart-explore").getBoundingClientRect().width;
+  return w ? Math.min(540, Math.round(w)) : W; // 0 while the insights are hidden
+}
+
+function renderInsights() {
+  if (!riders.length) return;
+  W = chartWidth();
+  renderClubFilters();
+  renderKPIs();
+  renderExplore();
+  renderDrivers();
+  renderTimeline();
+  renderCurve();
+  renderProfile();
+  renderGroups();
+}
+
+let savedLang = null;
+try { savedLang = localStorage.getItem("lang"); } catch {}
+setLang(savedLang === "uk" ? "uk" : "en");
+addEventListener("resize", () => { if (chartWidth() !== W) renderInsights(); });
+</script>

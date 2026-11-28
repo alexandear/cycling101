@@ -1,0 +1,12 @@
+[build]
+  # Only the generated page is deployed; the CSV with ages, weights and heights stays local.
+  publish = "site"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # The page is self-contained: one inline <style>, one inline <script>, style attributes and Zwift avatars.
+    # 'unsafe-inline' for scripts keeps the policy valid after template.html changes; nothing loads scripts from elsewhere.
+    Content-Security-Policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://static-cdn.zwift.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"

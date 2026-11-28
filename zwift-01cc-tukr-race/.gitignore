@@ -1,0 +1,5 @@
+.env
+__pycache__/
+exported/
+Race_results_*.csv
+site/
