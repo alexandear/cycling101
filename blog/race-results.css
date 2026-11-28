@@ -1,0 +1,183 @@
+/* Race results: sortable Men/Women tables and race insights charts (race-results.js).
+   Built on the blog tokens from blog.css; everything is scoped to .race. */
+.race{
+  --card-hover:#F3F4F0;
+  --muted:#6B6F78;
+  --steel:#5B6B70;
+  --accent:#1B37C9;
+  --pink:#E0005F;
+  --gold:#E8B923;
+  --silver:#B9C2C9;
+  --bronze:#C9814A;
+  display:grid;gap:40px;margin:32px 0 0;min-width:0;
+}
+.race section{display:grid;gap:14px;min-width:0;scroll-margin-top:16px}
+.race section[hidden]{display:none}
+.race .sheets{display:grid;gap:14px;min-width:0}
+.race .sheet-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.race .sheet-head h2{margin:0;padding:0;border:0}
+
+/* Men / Women tabs */
+.gender-tabs{display:flex;flex-wrap:wrap;gap:8px 24px}
+.gender-tabs button{
+  padding:0;border:0;background:none;cursor:pointer;color:var(--muted);
+  font:700 30px/1 "Oswald",sans-serif;text-transform:uppercase;letter-spacing:-.005em;
+}
+.gender-tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--signal)}
+.gender-tabs sup{margin-left:3px;color:var(--accent);font:600 13px "IBM Plex Mono",monospace;vertical-align:super}
+.race button:focus-visible,.race select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Table: columns fit their content and the card shrinks to the table */
+.race .scroll{
+  width:fit-content;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  background:var(--card);border:1px solid var(--line);border-radius:4px;
+}
+.race table{border-collapse:separate;border-spacing:0;font-size:15px;font-variant-numeric:tabular-nums}
+.race th,.race td{padding:6px 12px;text-align:left;vertical-align:middle;background:var(--card)}
+.race th{vertical-align:top;padding-block:8px 6px;border-bottom:1px solid var(--line-strong)}
+.race td{border-top:1px solid var(--line);line-height:1.2}
+.race tbody tr:first-child td{border-top:0}
+.race tbody tr:hover td{background:var(--card-hover)}
+.race .num{text-align:right}
+
+/* Column titles are sort buttons */
+.race .col{display:grid;gap:7px;min-width:0}
+.race .sort{
+  position:relative;display:inline-flex;column-gap:4px;justify-self:start;
+  align-items:flex-start;align-content:flex-start;min-height:2.4em; /* room for a two-line title */
+  padding:0;border:0;background:none;cursor:pointer;color:var(--muted);
+  font:600 11px/1.2 "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+}
+.race .num .sort{justify-self:end}
+.race .sort .u{font-weight:500;text-transform:none}
+.race .c-distance .sort,.race .c-ftp .sort,.race .c-ftp-wkg .sort,.race .c-p20 .sort,.race .c-p5 .sort,.race .c-p15 .sort{flex-direction:column;align-items:flex-end}
+.race .sort:hover,.race .sort[aria-sort]{color:var(--ink)}
+/* The sort arrow hangs in the cell padding so it takes no column width */
+.race .sort::after{position:absolute;top:0;left:100%;margin-left:2px;color:var(--accent)}
+.race .sort[aria-sort="ascending"]::after{content:"↑"}
+.race .sort[aria-sort="descending"]::after{content:"↓"}
+
+/* Cells */
+.race .place{
+  display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  color:var(--muted);font:600 13px "IBM Plex Mono",monospace;
+}
+.race tr.p1 .place{background:var(--gold);color:var(--ink)}
+.race tr.p2 .place{background:var(--silver);color:var(--ink)}
+.race tr.p3 .place{background:var(--bronze);color:var(--ink)}
+.race .c-name{font-weight:600;white-space:nowrap}
+.race .c-name a{color:inherit}
+.race .c-name a:hover{color:var(--accent)}
+.race .avatar{width:24px;height:24px;margin-right:6px;border-radius:50%;object-fit:cover;vertical-align:middle}
+.race .club{color:var(--steel);font-size:13px;font-weight:600;white-space:nowrap}
+.race .club:empty::before{content:"–";color:var(--muted)}
+.race td b{display:block;font-weight:600;white-space:nowrap}
+.race td small{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
+.race .c-time b{font-weight:700}
+.race .unit{color:var(--muted);font-weight:400}
+.race td.c-source,.race td.c-platform{white-space:nowrap}
+
+/* Place and Name stay pinned while the table swipes sideways */
+.race .c-place,.race .c-name{position:sticky;z-index:1}
+.race .c-place{left:0;width:44px;min-width:44px;padding-inline:6px}
+.race .c-name{left:44px;box-shadow:1px 0 0 var(--line)}
+.race th.c-place,.race th.c-name{z-index:2}
+.race tr.row-flash td{background:#FFF3B8 !important;transition:background .6s ease}
+
+/* Race insights */
+.insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpi-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi-card,.chart-card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px;min-width:0}
+.race .kpi-label{
+  margin:0 0 6px;color:var(--muted);
+  font:600 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;
+}
+.race .kpi-val{margin:0;color:var(--ink);font:700 26px/1.1 "Oswald",sans-serif;font-variant-numeric:tabular-nums}
+.kpi-unit{color:var(--muted);font:500 14px "Inter",sans-serif}
+.race .kpi-sub{margin:6px 0 0;color:var(--steel);font-size:13px;line-height:1.4}
+.chart-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.race .chart-title{margin:0;font:700 20px/1.1 "Oswald",sans-serif;text-transform:uppercase;color:var(--ink)}
+.race .chart-sub{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+
+/* Segmented toggles, axis pickers and club filters */
+.seg{display:inline-flex;padding:2px;border:1px solid var(--line-strong);border-radius:999px;background:var(--paper)}
+.seg button{
+  padding:4px 10px;border:0;border-radius:999px;background:none;color:var(--muted);
+  font:600 12px/1.2 "Inter",sans-serif;cursor:pointer;white-space:nowrap;
+}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.axis-pick{display:flex;gap:8px;color:var(--muted);font:600 12px "IBM Plex Mono",monospace}
+.axis-pick label{display:inline-flex;align-items:center;gap:4px}
+.axis-pick select{
+  max-width:10.5rem;padding:4px 8px;border:1px solid var(--line-strong);border-radius:999px;
+  background:var(--paper);color:var(--ink);font:600 12px/1.2 "Inter",sans-serif;cursor:pointer;
+}
+.club-filters{display:flex;flex-wrap:wrap;gap:6px}
+.club-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);
+  font:600 13px/1.2 "Inter",sans-serif;cursor:pointer;
+}
+.club-pill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.club-pill[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+
+/* SVG charts */
+.chart-svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-svg text{font-family:"Inter",sans-serif;font-size:11px;fill:var(--muted)}
+.chart-svg .axis-label{fill:var(--steel);font-weight:600}
+.chart-svg .grid-line{stroke:var(--line);stroke-dasharray:2 3}
+.chart-svg .zero-line{stroke:var(--steel)}
+.chart-svg .trend{stroke:var(--ink);stroke-dasharray:5 4;opacity:.45}
+.chart-svg .pack-band{fill:rgba(22,24,29,.05)}
+.chart-svg .curve-band{fill:rgba(27,55,201,.14)}
+.chart-svg .curve-median{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
+.chart-svg .median-tick{stroke:var(--ink);stroke-width:2}
+.chart-svg .driver{cursor:pointer}
+.chart-svg .driver:hover text,.chart-svg .driver.selected text{fill:var(--ink)}
+.chart-svg .driver.selected text{font-weight:700}
+.chart-svg .num{font-variant-numeric:tabular-nums}
+.chart-svg .dot-pt{cursor:pointer;transition:r .12s ease,opacity .15s ease}
+.chart-svg .dot-pt:hover{stroke:var(--ink);stroke-width:2}
+.race .muted{color:var(--muted);font-weight:400}
+
+.chart-tooltip{
+  position:fixed;z-index:50;pointer-events:none;max-width:260px;
+  padding:10px 12px;border-radius:4px;background:var(--asphalt);color:#fff;
+  font-size:13px;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.25);
+  opacity:0;transition:opacity .1s ease;
+}
+.chart-tooltip.visible{opacity:1}
+.chart-tooltip b{font-weight:600}
+.chart-tooltip .tt-muted{color:rgba(255,255,255,.65)}
+
+/* Horizontal bars for clubs and setup */
+.bar-list{display:grid;gap:9px}
+.bar-row{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px}
+.bar-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+.bar-track{height:10px;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:999px}
+.bar-fill{height:100%;border-radius:999px;transition:width .25s ease}
+.bar-val{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Race facts above the tables */
+.race-facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0 0 20px}
+.race-facts dt{font:600 13px/1.6 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.race-facts dd{margin:0;color:var(--ink-soft)}
+.race-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
+
+@media (max-width:960px){
+  .insights-grid{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .race{gap:32px}
+  .gender-tabs button{font-size:26px}
+  .race th,.race td{padding-inline:6px}
+  .race .place{width:22px;height:22px;font-size:12px}
+  .race th.c-time{min-width:6rem}
+  .bar-row{grid-template-columns:92px minmax(0,1fr) auto}
+  .kpi-card,.chart-card{padding:14px 12px}
+  .axis-pick{width:100%}
+  .axis-pick label,.axis-pick select{flex:1;min-width:0;max-width:none}
+  .race-facts{grid-template-columns:1fr;gap:0}
+  .race-facts dd{margin-bottom:8px}
+}
