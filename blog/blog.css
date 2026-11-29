@@ -103,6 +103,22 @@ a.post-card:hover{text-decoration:none;border-color:var(--line-strong)}
 .shot-grid .shot{margin:0}
 .shot-grid .shot img{width:100%;max-width:400px;max-height:none}
 
+/* A chart is read for its detail, so it takes the full column, not the 60vh cap. */
+.shot.chart img{width:100%;max-height:none;background:#fff}
+
+/* ---- Data table ---- */
+.table-wrap{overflow-x:auto;margin:20px 0 24px}
+.data{
+  border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;
+  background:var(--card);border:1px solid var(--line);
+}
+.data th,.data td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.data th:first-child,.data td:first-child{text-align:left;white-space:normal}
+.data th{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);font-weight:600;
+}
+
 /* ---- Embedded map ---- */
 .map{
   display:block;width:100%;aspect-ratio:4/3;max-height:60vh;
